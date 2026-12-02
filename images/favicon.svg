@@ -1,4 +1,4 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-label="말랑스텝">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-label="말랑이 · 말랑스텝 마스코트">
   <defs>
     <linearGradient id="g" x1="0" y1="0" x2="0" y2="1">
       <stop offset="0" stop-color="#FF4F9A"/>
@@ -6,18 +6,13 @@
     </linearGradient>
   </defs>
   <rect width="512" height="512" rx="114" fill="url(#g)"/>
-  <g fill="#FFFFFF">
-    <path d="M107 229 L133 110 L213 149 Z"/>
-    <path d="M405 229 L379 110 L299 149 Z"/>
-    <ellipse cx="256" cy="287" rx="154" ry="151"/>
-  </g>
-  <g>
-    <circle cx="191" cy="287" r="55" fill="#FFFFFF" stroke="#D6336C" stroke-width="10"/>
-    <circle cx="321" cy="287" r="55" fill="#FFFFFF" stroke="#D6336C" stroke-width="10"/>
-    <circle cx="191" cy="287" r="29" fill="#3C3C3C"/>
-    <circle cx="321" cy="287" r="29" fill="#3C3C3C"/>
-    <circle cx="179" cy="274" r="9" fill="#FFFFFF"/>
-    <circle cx="309" cy="274" r="9" fill="#FFFFFF"/>
-  </g>
-  <path d="M225 336 H287 L256 393 Z" fill="#FFC800"/>
+  <ellipse cx="256" cy="168" rx="40" ry="30" fill="#FFF7FA"/>
+  <ellipse cx="256" cy="298" rx="152" ry="136" fill="#FFF7FA"/>
+  <ellipse cx="158" cy="330" rx="28" ry="17" fill="#FF9CC4" opacity=".85"/>
+  <ellipse cx="354" cy="330" rx="28" ry="17" fill="#FF9CC4" opacity=".85"/>
+  <circle cx="200" cy="282" r="26" fill="#3A2E35"/>
+  <circle cx="312" cy="282" r="26" fill="#3A2E35"/>
+  <circle cx="208" cy="274" r="8" fill="#FFFFFF"/>
+  <circle cx="320" cy="274" r="8" fill="#FFFFFF"/>
+  <path d="M224 346 Q256 374 288 346" stroke="#3A2E35" stroke-width="12" fill="none" stroke-linecap="round"/>
 </svg>
