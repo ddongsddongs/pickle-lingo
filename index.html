@@ -257,6 +257,9 @@ body.playing .tabbar{display:none}
 .qread.muted{color:var(--muted)}
 .qsub{font-size:12.5px; color:var(--muted); font-weight:700; text-align:center}
 .qcard .spk{position:absolute; top:10px; right:10px}
+.qcard .flagbtn{position:absolute; top:10px; left:10px; right:auto; font-size:15px; padding:6px 9px}
+.qmean{font-size:16px; font-weight:900; color:var(--green-t); text-align:center}
+.qmean[hidden]{display:none}
 .sentence{font-size:20px; font-weight:800; line-height:1.6; text-align:center; word-break:keep-all}
 .blankchip{
   display:inline-block; min-width:66px; padding:1px 8px; border-bottom:3px solid var(--blue);
@@ -2285,7 +2288,7 @@ function startReview(lang){
   renderPlayer();
 }
 function beginExercise(){
-  sess.selected = null; sess.placed = []; sess.phase = 'answer'; sess.flash = null;
+  sess.selected = null; sess.placed = []; sess.phase = 'answer'; sess.flash = null; sess.showMean = false;
   var ex = curEx();
   if(ex && ex.type === 'match'){
     sess.match = {left:ex.left.slice(), right:ex.right.slice(), selL:null, selR:null,
@@ -2322,6 +2325,8 @@ function choiceHTML(ex){
   var main = f2k
     ? '<div class="qword">' + esc(ex.f) + '</div>'
       + '<button class="spk" data-act="speak" data-text="' + esc(ex.f) + '" data-lang="' + sess.lang + '" aria-label="발음 듣기">🔊</button>'
+      + '<button class="spk flagbtn" data-act="translate" aria-label="한국어 뜻 보기" aria-pressed="' + (sess.showMean ? 'true' : 'false') + '">🇰🇷</button>'
+      + '<div class="qmean"' + (sess.showMean ? '' : ' hidden') + '>뜻 · ' + esc(ex.k) + '</div>'
       + '<div class="qread">' + esc(readingOf(ex)) + '</div>'
     : '<div class="qword ko">' + esc(ex.k) + '</div>'
       + '<div class="qread muted">발음을 함께 확인해 보세요</div>';
@@ -3016,6 +3021,7 @@ function onClick(e){
   else if(act === 'ml') actMatchSide('l', parseInt(d.pos,10));
   else if(act === 'mr') actMatchSide('r', parseInt(d.pos,10));
   else if(act === 'speak'){ e.preventDefault(); speak(btn.getAttribute('data-text'), d.lang); }
+  else if(act === 'translate'){ e.preventDefault(); if(sess){ sess.showMean = !sess.showMean; renderPlayer(); } }
   else if(act === 'quit') actQuit();
   else if(act === 'confirmQuit') quitLesson();
   else if(act === 'closeSheet') closeSheet();
