@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-label="피클링고">
+  <defs>
+    <linearGradient id="g" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#58CC02"/>
+      <stop offset="1" stop-color="#46A302"/>
+    </linearGradient>
+  </defs>
+  <rect width="512" height="512" rx="114" fill="url(#g)"/>
+  <g fill="#FFFFFF">
+    <path d="M107 229 L133 110 L213 149 Z"/>
+    <path d="M405 229 L379 110 L299 149 Z"/>
+    <ellipse cx="256" cy="287" rx="154" ry="151"/>
+  </g>
+  <g>
+    <circle cx="191" cy="287" r="55" fill="#FFFFFF" stroke="#46A302" stroke-width="10"/>
+    <circle cx="321" cy="287" r="55" fill="#FFFFFF" stroke="#46A302" stroke-width="10"/>
+    <circle cx="191" cy="287" r="29" fill="#3C3C3C"/>
+    <circle cx="321" cy="287" r="29" fill="#3C3C3C"/>
+    <circle cx="179" cy="274" r="9" fill="#FFFFFF"/>
+    <circle cx="309" cy="274" r="9" fill="#FFFFFF"/>
+  </g>
+  <path d="M225 336 H287 L256 393 Z" fill="#FFC800"/>
+</svg>

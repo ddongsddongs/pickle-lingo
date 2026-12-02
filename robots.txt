@@ -1,0 +1,5 @@
+User-agent: *
+Allow: /
+
+# 피클링고 — 정적 학습 웹앱. 서버·회원가입·추적 도구가 없습니다.
+Sitemap: https://ddongsddongs.github.io/pickle-lingo/sitemap.xml
