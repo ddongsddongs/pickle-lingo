@@ -419,6 +419,14 @@ body.playing .tabbar{display:none}
 @media (prefers-reduced-motion: reduce){
   *,*::before,*::after{animation-duration:.001ms !important; animation-iteration-count:1 !important; transition-duration:.001ms !important}
 }
+
+/* ---------- inline SVG flags (emoji flags do not render on Windows) ---------- */
+.fl{display:inline-block; width:1.3em; height:.87em; border-radius:2px; flex:none;
+    background-size:100% 100%; background-repeat:no-repeat; vertical-align:-.07em;
+    box-shadow:inset 0 0 0 1px rgba(0,0,0,.12)}
+.fl-us{background-image:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2024%2016%22%3E%3Crect%20y%3D%220.000%22%20width%3D%2224%22%20height%3D%221.241%22%20fill%3D%22%23B22234%22%2F%3E%3Crect%20y%3D%221.231%22%20width%3D%2224%22%20height%3D%221.241%22%20fill%3D%22%23FFFFFF%22%2F%3E%3Crect%20y%3D%222.462%22%20width%3D%2224%22%20height%3D%221.241%22%20fill%3D%22%23B22234%22%2F%3E%3Crect%20y%3D%223.692%22%20width%3D%2224%22%20height%3D%221.241%22%20fill%3D%22%23FFFFFF%22%2F%3E%3Crect%20y%3D%224.923%22%20width%3D%2224%22%20height%3D%221.241%22%20fill%3D%22%23B22234%22%2F%3E%3Crect%20y%3D%226.154%22%20width%3D%2224%22%20height%3D%221.241%22%20fill%3D%22%23FFFFFF%22%2F%3E%3Crect%20y%3D%227.385%22%20width%3D%2224%22%20height%3D%221.241%22%20fill%3D%22%23B22234%22%2F%3E%3Crect%20y%3D%228.615%22%20width%3D%2224%22%20height%3D%221.241%22%20fill%3D%22%23FFFFFF%22%2F%3E%3Crect%20y%3D%229.846%22%20width%3D%2224%22%20height%3D%221.241%22%20fill%3D%22%23B22234%22%2F%3E%3Crect%20y%3D%2211.077%22%20width%3D%2224%22%20height%3D%221.241%22%20fill%3D%22%23FFFFFF%22%2F%3E%3Crect%20y%3D%2212.308%22%20width%3D%2224%22%20height%3D%221.241%22%20fill%3D%22%23B22234%22%2F%3E%3Crect%20y%3D%2213.538%22%20width%3D%2224%22%20height%3D%221.241%22%20fill%3D%22%23FFFFFF%22%2F%3E%3Crect%20y%3D%2214.769%22%20width%3D%2224%22%20height%3D%221.241%22%20fill%3D%22%23B22234%22%2F%3E%3Crect%20width%3D%229.6%22%20height%3D%228.62%22%20fill%3D%22%233C3B6E%22%2F%3E%3Ccircle%20cx%3D%221.70%22%20cy%3D%221.50%22%20r%3D%220.52%22%20fill%3D%22%23FFFFFF%22%2F%3E%3Ccircle%20cx%3D%224.50%22%20cy%3D%221.50%22%20r%3D%220.52%22%20fill%3D%22%23FFFFFF%22%2F%3E%3Ccircle%20cx%3D%227.30%22%20cy%3D%221.50%22%20r%3D%220.52%22%20fill%3D%22%23FFFFFF%22%2F%3E%3Ccircle%20cx%3D%221.70%22%20cy%3D%224.30%22%20r%3D%220.52%22%20fill%3D%22%23FFFFFF%22%2F%3E%3Ccircle%20cx%3D%224.50%22%20cy%3D%224.30%22%20r%3D%220.52%22%20fill%3D%22%23FFFFFF%22%2F%3E%3Ccircle%20cx%3D%227.30%22%20cy%3D%224.30%22%20r%3D%220.52%22%20fill%3D%22%23FFFFFF%22%2F%3E%3Ccircle%20cx%3D%221.70%22%20cy%3D%227.10%22%20r%3D%220.52%22%20fill%3D%22%23FFFFFF%22%2F%3E%3Ccircle%20cx%3D%224.50%22%20cy%3D%227.10%22%20r%3D%220.52%22%20fill%3D%22%23FFFFFF%22%2F%3E%3Ccircle%20cx%3D%227.30%22%20cy%3D%227.10%22%20r%3D%220.52%22%20fill%3D%22%23FFFFFF%22%2F%3E%3C%2Fsvg%3E")}
+.fl-jp{background-image:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2024%2016%22%3E%3Crect%20width%3D%2224%22%20height%3D%2216%22%20fill%3D%22%23FFFFFF%22%2F%3E%3Ccircle%20cx%3D%2212%22%20cy%3D%228%22%20r%3D%224.4%22%20fill%3D%22%23BC002D%22%2F%3E%3C%2Fsvg%3E")}
+.fl-cn{background-image:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2024%2016%22%3E%3Crect%20width%3D%2224%22%20height%3D%2216%22%20fill%3D%22%23DE2910%22%2F%3E%3Cpath%20d%3D%22M5.20%2C1.90L6.01%2C4.08L8.34%2C4.18L6.52%2C5.63L7.14%2C7.87L5.20%2C6.59L3.26%2C7.87L3.88%2C5.63L2.06%2C4.18L4.39%2C4.08Z%22%20fill%3D%22%23FFDE00%22%2F%3E%3Cpath%20d%3D%22M10.20%2C1.10L10.47%2C1.83L11.25%2C1.86L10.64%2C2.34L10.85%2C3.09L10.20%2C2.66L9.55%2C3.09L9.76%2C2.34L9.15%2C1.86L9.93%2C1.83Z%22%20fill%3D%22%23FFDE00%22%2F%3E%3Cpath%20d%3D%22M12.40%2C3.30L12.67%2C4.03L13.45%2C4.06L12.84%2C4.54L13.05%2C5.29L12.40%2C4.86L11.75%2C5.29L11.96%2C4.54L11.35%2C4.06L12.13%2C4.03Z%22%20fill%3D%22%23FFDE00%22%2F%3E%3Cpath%20d%3D%22M12.40%2C6.30L12.67%2C7.03L13.45%2C7.06L12.84%2C7.54L13.05%2C8.29L12.40%2C7.86L11.75%2C8.29L11.96%2C7.54L11.35%2C7.06L12.13%2C7.03Z%22%20fill%3D%22%23FFDE00%22%2F%3E%3Cpath%20d%3D%22M10.20%2C8.50L10.47%2C9.23L11.25%2C9.26L10.64%2C9.74L10.85%2C10.49L10.20%2C10.06L9.55%2C10.49L9.76%2C9.74L9.15%2C9.26L9.93%2C9.23Z%22%20fill%3D%22%23FFDE00%22%2F%3E%3C%2Fsvg%3E")}
 </style>
 </head>
 <body>
@@ -499,9 +507,9 @@ body.playing .tabbar{display:none}
 /* ===== 1. 과정 · 레슨 데이터 (3개 언어 × 3유닛 × 3레슨 = 27레슨) ===== */
 var LANGS = ['en','ja','zh'];
 var META = {
-  en:{name:'영어', flag:'🇺🇸', tts:'en-US', blurb:'여행·업무에서 바로 쓰는 실용 영어'},
-  ja:{name:'일본어', flag:'🇯🇵', tts:'ja-JP', blurb:'여행·쇼핑에서 바로 쓰는 생활 일본어'},
-  zh:{name:'중국어', flag:'🇨🇳', tts:'zh-CN', blurb:'식당·길찾기에서 바로 쓰는 생활 중국어'}
+  en:{name:'영어', flag:'<span class="fl fl-us" role="img" aria-label="미국"></span>', tts:'en-US', blurb:'여행·업무에서 바로 쓰는 실용 영어'},
+  ja:{name:'일본어', flag:'<span class="fl fl-jp" role="img" aria-label="일본"></span>', tts:'ja-JP', blurb:'여행·쇼핑에서 바로 쓰는 생활 일본어'},
+  zh:{name:'중국어', flag:'<span class="fl fl-cn" role="img" aria-label="중국"></span>', tts:'zh-CN', blurb:'식당·길찾기에서 바로 쓰는 생활 중국어'}
 };
 var UNIT_COLORS = [['#58CC02','#46A302'],['#1CB0F6','#1899D6'],['#CE82FF','#A568CC']];
 var GOAL = 50;
