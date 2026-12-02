@@ -528,6 +528,13 @@ body.playing .tabbar{display:none}
   font-size:12px; font-weight:800;
 }
 .inv-tip{font-size:11.5px}
+.type-input{
+  width:100%; border:1.5px solid var(--line); border-radius:14px; padding:14px;
+  background:var(--bg); color:var(--text); font:inherit; font-size:17px; font-weight:700;
+  outline:none; text-align:center;
+}
+.type-input:focus{border-color:var(--green)}
+.tiptext{font-size:15px; line-height:1.75; font-weight:700; text-align:center; word-break:keep-all; margin:0}
 </style>
 </head>
 <body>
@@ -627,7 +634,7 @@ var MAX_HEARTS = 5;
 var DATA = {
 en:{units:[
  {title:'인사 · 카페 · 일상', lessons:[
-  {id:'en-1-1', title:'첫 인사', vocab:[
+  {id:'en-1-1', title:'첫 인사', tip:'「Good morning」은 오후가 되면 「Good afternoon」으로 바뀝니다. 「Thank you」 대신 「Thanks」라고 짧게 말해도 자연스러워요.', vocab:[
    {f:'Hello', r:'', kr:'헐로우', k:'안녕하세요'},
    {f:'Thank you', r:'', kr:'땡큐', k:'고마워요'},
    {f:'Excuse me', r:'', kr:'익스큐즈 미', k:'실례합니다'},
@@ -638,7 +645,7 @@ en:{units:[
    {tokens:['Thank','you','for','your','help.'], k:'도와주셔서 고마워요', kr:'땡큐 포 유어 헬프', key:4},
    {tokens:['Good','morning,','how','are','you?'], k:'좋은 아침이에요, 어떻게 지내세요?', kr:'굿 모닝, 하우 아 유', key:0}
   ]},
-  {id:'en-1-2', title:'카페에서 주문', vocab:[
+  {id:'en-1-2', title:'카페에서 주문', tip:'「I would like ~」은 정중하게 주문할 때 쓰는 표현입니다. 매장에서 마실 땐 「for here」, 포장은 「to go」라고 말하면 됩니다.', vocab:[
    {f:'coffee', r:'', kr:'커피', k:'커피'},
    {f:'iced Americano', r:'', kr:'아이스드 아메리카노', k:'아이스 아메리카노'},
    {f:'for here', r:'', kr:'포 히어', k:'매장에서 마실게요'},
@@ -649,7 +656,7 @@ en:{units:[
    {tokens:['Can','I','get','it','to','go?'], k:'포장해 주실 수 있나요?', kr:'캔 아이 겟 잇 투 고', key:5},
    {tokens:['How','much','is','it?'], k:'얼마예요?', kr:'하우 머치 이즈 잇', key:1}
   ]},
-  {id:'en-1-3', title:'하루 일상 표현', vocab:[
+  {id:'en-1-3', title:'하루 일상 표현', tip:'「I am on my way」는 「지금 가는 중」이라는 뜻으로, 늦을 때 먼저 보내면 좋아요. 「Sounds good」은 「좋아요, 그렇게 해요」라는 가벼운 동의 표현입니다.', vocab:[
    {f:"I'm on my way", r:'', kr:'아임 온 마이 웨이', k:'지금 가는 중이에요'},
    {f:"Sorry I'm late", r:'', kr:'쏘리 아임 레이트', k:'늦어서 미안해요'},
    {f:'No problem', r:'', kr:'노 프라블럼', k:'괜찮아요'},
@@ -662,7 +669,7 @@ en:{units:[
   ]}
  ]},
  {title:'여행 · 쇼핑 · 식당', lessons:[
-  {id:'en-2-1', title:'공항과 입국', vocab:[
+  {id:'en-2-1', title:'공항과 입국', tip:'「Here is my passport」처럼 「Here is ~」로 물건을 건넬 수 있어요. 「customs」는 세관, 「immigration」은 입국 심사로 다릅니다.', vocab:[
    {f:'passport', r:'', kr:'패스포트', k:'여권'},
    {f:'boarding pass', r:'', kr:'보딩 패스', k:'탑승권'},
    {f:'window seat', r:'', kr:'윈도우 시트', k:'창가 좌석'},
@@ -673,7 +680,7 @@ en:{units:[
    {tokens:['Do','I','need','to','go','through','customs?'], k:'세관을 통과해야 하나요?', kr:'두 아이 니드 투 고 스루 커스텀스', key:6},
    {tokens:['Where','is','baggage','claim?'], k:'수하물 찾는 곳이 어디예요?', kr:'웨어 이즈 배기지 클레임', key:2}
   ]},
-  {id:'en-2-2', title:'옷 가게에서', vocab:[
+  {id:'en-2-2', title:'옷 가게에서', tip:'「Can I try it on?」에서 「try on」은 「입어보다」라는 뜻의 덩어리 표현입니다. 「I will take it」은 「이걸로 할게요」라는 구매 의사 표현이에요.', vocab:[
    {f:'How much is this?', r:'', kr:'하우 머치 이즈 디스', k:'이거 얼마예요?'},
    {f:'Can I try it on?', r:'', kr:'캔 아이 트라이 잇 온', k:'입어봐도 돼요?'},
    {f:'Do you have a bigger size?', r:'', kr:'두 유 해브 어 비거 사이즈', k:'더 큰 사이즈 있나요?'},
@@ -684,7 +691,7 @@ en:{units:[
    {tokens:['Do','you','have','a','bigger','size?'], k:'더 큰 사이즈 있나요?', kr:'두 유 해브 어 비거 사이즈', key:5},
    {tokens:["I'll",'take','it,','thank','you.'], k:'이걸로 할게요, 감사합니다', kr:'아일 테이크 잇, 땡큐', key:1}
   ]},
-  {id:'en-2-3', title:'식당에서', vocab:[
+  {id:'en-2-3', title:'식당에서', tip:'「Could we have the check, please?」처럼 「Could」를 쓰면 더 정중해집니다. 「What do you recommend?」는 메뉴를 고를 때 그대로 쓰면 됩니다.', vocab:[
    {f:'a table for two', r:'', kr:'어 테이블 포 투', k:'두 명 자리'},
    {f:'the menu', r:'', kr:'더 메뉴', k:'메뉴판'},
    {f:'What do you recommend?', r:'', kr:'왓 두 유 레커멘드', k:'뭐가 맛있어요?'},
@@ -697,7 +704,7 @@ en:{units:[
   ]}
  ]},
  {title:'AI · 업무 · 이메일', lessons:[
-  {id:'en-3-1', title:'회의와 업무', vocab:[
+  {id:'en-3-1', title:'회의와 업무', tip:'「deadline」은 「마감 기한」, 「follow up」은 「후속 확인」이라는 뜻입니다. 「loop in」은 「누군가를 대화에 참여시키다」라는 업무 표현이에요.', vocab:[
    {f:'meeting', r:'', kr:'미팅', k:'회의'},
    {f:'deadline', r:'', kr:'데드라인', k:'마감 기한'},
    {f:'follow up', r:'', kr:'팔로우 업', k:'후속 확인하다'},
@@ -708,7 +715,7 @@ en:{units:[
    {tokens:['Can','we','move','the','deadline?'], k:'마감일을 옮길 수 있을까요?', kr:'캔 위 무브 더 데드라인', key:4},
    {tokens:['Please','loop','in','the','design','team.'], k:'디자인 팀도 참여시켜 주세요', kr:'플리즈 루프 인 더 디자인 팀', key:1}
   ]},
-  {id:'en-3-2', title:'이메일 표현', vocab:[
+  {id:'en-3-2', title:'이메일 표현', tip:'「I look forward to ~」 뒤에는 명사나 동명사가 옵니다. 「Best regards」는 이메일 맺음말로, 친한 사이에는 「Best」만 쓰기도 해요.', vocab:[
    {f:'attach', r:'', kr:'어태치', k:'첨부하다'},
    {f:'regarding', r:'', kr:'리가딩', k:'~에 관하여'},
    {f:'I look forward to', r:'', kr:'아이 룩 포워드 투', k:'기대하겠습니다'},
@@ -719,7 +726,7 @@ en:{units:[
    {tokens:['This','email','is','regarding','the','new','project.'], k:'새 프로젝트 관련 메일입니다', kr:'디스 이메일 이즈 리가딩 더 뉴 프로젝트', key:3},
    {tokens:['I','look','forward','to','your','reply.'], k:'답장 기다리겠습니다', kr:'아이 룩 포워드 투 유어 리플라이', key:5}
   ]},
-  {id:'en-3-3', title:'AI와 일하기', vocab:[
+  {id:'en-3-3', title:'AI와 일하기', tip:'「summarize」와 「translate」처럼 동사 뒤에 목적어를 바로 붙입니다. 「Can you ~?」는 「해 줄 수 있어요?」라는 부드러운 요청 표현입니다.', vocab:[
    {f:'prompt', r:'', kr:'프롬프트', k:'지시문'},
    {f:'summarize', r:'', kr:'서머라이즈', k:'요약하다'},
    {f:'translate', r:'', kr:'트랜슬레이트', k:'번역하다'},
@@ -734,7 +741,7 @@ en:{units:[
 ]},
 ja:{units:[
  {title:'인사 · 감사 · 식당', lessons:[
-  {id:'ja-1-1', title:'첫 인사', vocab:[
+  {id:'ja-1-1', title:'첫 인사', tip:'「はじめまして」는 처음 만날 때만 쓰는 인사입니다. 「よろしくお願いします」는 「잘 부탁드립니다」라는 뜻으로, 자기소개 뒤에 붙이면 자연스러워요.', vocab:[
    {f:'こんにちは', r:'konnichiwa', kr:'콘니치와', k:'안녕하세요'},
    {f:'おはようございます', r:'ohayō gozaimasu', kr:'오하요- 고자이마스', k:'좋은 아침입니다'},
    {f:'はじめまして', r:'hajimemashite', kr:'하지메마시테', k:'처음 뵙겠습니다'},
@@ -745,7 +752,7 @@ ja:{units:[
    {tokens:['おはよう','ございます。'], k:'좋은 아침입니다.', rd:'ohayō gozaimasu.', kr:'오하요- 고자이마스.', key:0},
    {tokens:['こんにちは。','お元気ですか。'], k:'안녕하세요. 잘 지내세요?', rd:'konnichiwa. ogenki desu ka.', kr:'콘니치와. 오겐키 데스카.', key:0}
   ]},
-  {id:'ja-1-2', title:'감사와 사과', vocab:[
+  {id:'ja-1-2', title:'감사와 사과', tip:'「すみません」은 「죄송합니다」와 「저기요」 두 뜻으로 쓰입니다. 「大丈夫です」는 거절할 때도 「괜찮습니다」라는 뜻으로 씁니다.', vocab:[
    {f:'ありがとうございます', r:'arigatō gozaimasu', kr:'아리가토- 고자이마스', k:'감사합니다'},
    {f:'すみません', r:'sumimasen', kr:'스미마센', k:'죄송합니다 · 실례합니다'},
    {f:'大丈夫です', r:'daijōbu desu', kr:'다이죠-부 데스', k:'괜찮습니다'},
@@ -756,7 +763,7 @@ ja:{units:[
    {tokens:['いいえ、','大丈夫です。'], k:'아니요, 괜찮습니다.', rd:'iie, daijōbu desu.', kr:'이-에, 다이죠-부 데스.', key:1},
    {tokens:['先に','失礼します。'], k:'먼저 실례하겠습니다.', rd:'saki ni shitsurei shimasu.', kr:'사키니 시츠레이 시마스.', key:1}
   ]},
-  {id:'ja-1-3', title:'식당에서', vocab:[
+  {id:'ja-1-3', title:'식당에서', tip:'「ください」는 「주세요」라는 요청 표현으로, 명사 뒤에 붙입니다. 「おすすめ」는 「추천」이라는 뜻으로, 식당에서 그대로 쓰면 됩니다.', vocab:[
    {f:'メニューをください', r:'menu o kudasai', kr:'메뉴-오 쿠다사이', k:'메뉴 주세요'},
    {f:'おすすめは何ですか', r:'osusume wa nan desu ka', kr:'오스스메와 난데스카', k:'추천은 뭐예요?'},
    {f:'お会計をお願いします', r:'okaikei o onegaishimasu', kr:'오카이케이오 오네가이시마스', k:'계산 부탁합니다'},
@@ -769,7 +776,7 @@ ja:{units:[
   ]}
  ]},
  {title:'편의점 · 쇼핑 · 계산', lessons:[
-  {id:'ja-2-1', title:'편의점에서', vocab:[
+  {id:'ja-2-1', title:'편의점에서', tip:'「これください」는 「이거 주세요」라는 뜻으로, 편의점에서 가장 자주 쓰는 말입니다. 「いりません」은 「필요 없어요」라는 뜻입니다.', vocab:[
    {f:'これください', r:'kore kudasai', kr:'코레 쿠다사이', k:'이거 주세요'},
    {f:'袋をお願いします', r:'fukuro o onegaishimasu', kr:'후쿠로오 오네가이시마스', k:'봉투 주세요'},
    {f:'温めますか', r:'atatamemasu ka', kr:'아타타메마스카', k:'데워 드릴까요?'},
@@ -780,7 +787,7 @@ ja:{units:[
    {tokens:['袋は','いりません。'], k:'봉투는 필요 없어요.', rd:'fukuro wa irimasen.', kr:'후쿠로와 이리마센.', key:0},
    {tokens:['いくら','ですか。'], k:'얼마예요?', rd:'ikura desu ka.', kr:'이쿠라데스카.', key:0}
   ]},
-  {id:'ja-2-2', title:'옷 가게에서', vocab:[
+  {id:'ja-2-2', title:'옷 가게에서', tip:'「試着してもいいですか」는 「입어봐도 돼요?」라는 뜻입니다. 「~てもいいですか」는 허락을 구하는 표현으로, 여러 상황에서 그대로 쓸 수 있어요.', vocab:[
    {f:'試着してもいいですか', r:'shichaku shite mo ii desu ka', kr:'시챠쿠 시테모 이-데스카', k:'입어봐도 되나요?'},
    {f:'サイズ', r:'saizu', kr:'사이즈', k:'사이즈'},
    {f:'別の色', r:'betsu no iro', kr:'베츠노 이로', k:'다른 색'},
@@ -791,7 +798,7 @@ ja:{units:[
    {tokens:['カードで','払えますか。'], k:'카드로 결제할 수 있나요?', rd:'kādo de haraemasu ka.', kr:'카-도데 하라에마스카.', key:0},
    {tokens:['これを','試着しても','いいですか。'], k:'이거 입어봐도 될까요?', rd:'kore o shichaku shite mo ii desu ka.', kr:'코레오 시챠쿠 시테모 이-데스카.', key:1}
   ]},
-  {id:'ja-2-3', title:'계산과 숫자', vocab:[
+  {id:'ja-2-3', title:'계산과 숫자', tip:'「おつり」는 「거스름돈」, 「領収書」는 「영수증」입니다. 「円」의 단위는 「~円」으로 세고, 「千円」은 「1,000엔」이라는 뜻입니다.', vocab:[
    {f:'千円', r:'sen en', kr:'센엔', k:'1,000엔'},
    {f:'おつり', r:'otsuri', kr:'오츠리', k:'거스름돈'},
    {f:'現金', r:'genkin', kr:'겐킨', k:'현금'},
@@ -804,7 +811,7 @@ ja:{units:[
   ]}
  ]},
  {title:'교통 · 길찾기 · 호텔', lessons:[
-  {id:'ja-3-1', title:'전철과 교통', vocab:[
+  {id:'ja-3-1', title:'전철과 교통', tip:'「何番線」은 「몇 번 승강장」이라는 뜻입니다. 「乗り換え」는 「갈아타기」라는 뜻으로, 「乗り換えてください」는 「갈아타 주세요」가 됩니다.', vocab:[
    {f:'電車', r:'densha', kr:'덴샤', k:'전철'},
    {f:'切符', r:'kippu', kr:'킷푸', k:'표'},
    {f:'何番線', r:'nanbansen', kr:'난반센', k:'몇 번 승강장'},
@@ -815,7 +822,7 @@ ja:{units:[
    {tokens:['この電車は','何番線','ですか。'], k:'이 전철은 몇 번 승강장이에요?', rd:'kono densha wa nanbansen desu ka.', kr:'코노 덴샤와 난반센데스카.', key:1},
    {tokens:['新宿で','乗り換えて','ください。'], k:'신주쿠에서 갈아타 주세요.', rd:'shinjuku de norikaete kudasai.', kr:'신주쿠데 노리카에테 쿠다사이.', key:1}
   ]},
-  {id:'ja-3-2', title:'길찾기', vocab:[
+  {id:'ja-3-2', title:'길찾기', tip:'「まっすぐ」는 「곧장」, 「右に曲がってください」는 「오른쪽으로 도세요」라는 뜻입니다. 「~てください」는 「해 주세요」라는 정중한 부탁 표현입니다.', vocab:[
    {f:'まっすぐ', r:'massugu', kr:'맛스구', k:'곧장'},
    {f:'右に曲がる', r:'migi ni magaru', kr:'미기니 마가루', k:'오른쪽으로 돌다'},
    {f:'交差点', r:'kōsaten', kr:'코-사텐', k:'교차로'},
@@ -826,7 +833,7 @@ ja:{units:[
    {tokens:['この道を','まっすぐ','行ってください。'], k:'이 길로 곧장 가 주세요.', rd:'kono michi o massugu itte kudasai.', kr:'코노 미치오 맛스구 잇테 쿠다사이.', key:1},
    {tokens:['次の交差点を','右に','曲がってください。'], k:'다음 교차로에서 오른쪽으로 도세요.', rd:'tsugi no kōsaten o migi ni magatte kudasai.', kr:'츠기노 코-사텐오 미기니 마갓테 쿠다사이.', key:1}
   ]},
-  {id:'ja-3-3', title:'호텔에서', vocab:[
+  {id:'ja-3-3', title:'호텔에서', tip:'「予約しています」처럼 「~ています」는 「하고 있는 상태」를 나타냅니다. 「チェックインをお願いします」는 프런트에서 그대로 쓰면 됩니다.', vocab:[
    {f:'チェックイン', r:'chekku in', kr:'체크인', k:'체크인'},
    {f:'予約', r:'yoyaku', kr:'요야쿠', k:'예약'},
    {f:'部屋', r:'heya', kr:'헤야', k:'방'},
@@ -841,7 +848,7 @@ ja:{units:[
 ]},
 zh:{units:[
  {title:'인사 · 소개 · 숫자', lessons:[
-  {id:'zh-1-1', title:'첫 인사', vocab:[
+  {id:'zh-1-1', title:'첫 인사', tip:'「你好」는 가장 기본적인 인사말입니다. 「谢谢」는 「고마워요」, 「对不起」는 「미안해요」라는 뜻입니다.', vocab:[
    {f:'你好', r:'nǐ hǎo', kr:'니 하오', k:'안녕하세요'},
    {f:'谢谢', r:'xièxie', kr:'시에시에', k:'고마워요'},
    {f:'对不起', r:'duìbuqǐ', kr:'두이부치', k:'미안해요'},
@@ -852,7 +859,7 @@ zh:{units:[
    {tokens:['对不起，','我','迟到了。'], k:'미안해요, 늦었어요.', rd:'duìbuqǐ, wǒ chídào le.', kr:'두이부치, 워 츠다오 러.', key:0},
    {tokens:['明天','再见！'], k:'내일 봐요!', rd:'míngtiān zàijiàn!', kr:'밍티엔 짜이지엔!', key:1}
   ]},
-  {id:'zh-1-2', title:'자기소개', vocab:[
+  {id:'zh-1-2', title:'자기소개', tip:'「我叫~」는 「제 이름은 ~입니다」라는 뜻입니다. 「你叫什么名字?」는 「이름이 뭐예요?」라는 질문입니다.', vocab:[
    {f:'我叫', r:'wǒ jiào', kr:'워 지아오', k:'제 이름은 ~입니다'},
    {f:'我是韩国人', r:'wǒ shì hánguó rén', kr:'워 스 한궈런', k:'저는 한국인입니다'},
    {f:'很高兴认识你', r:'hěn gāoxìng rènshi nǐ', kr:'헌 가오싱 런스 니', k:'만나서 반가워요'},
@@ -863,7 +870,7 @@ zh:{units:[
    {tokens:['你','叫什么','名字？'], k:'이름이 뭐예요?', rd:'nǐ jiào shénme míngzi?', kr:'니 지아오 션머 밍즈?', key:1},
    {tokens:['这位','是','我的','朋友。'], k:'이분은 제 친구예요.', rd:'zhè wèi shì wǒ de péngyou.', kr:'쩌 웨이 스 워더 펑요우.', key:1}
   ]},
-  {id:'zh-1-3', title:'숫자와 돈', vocab:[
+  {id:'zh-1-3', title:'숫자와 돈', tip:'「多少钱」는 「얼마예요?」라는 뜻으로, 가격을 물을 때 씁니다. 「两个」처럼 숫자 뒤에 「个」를 붙이면 개수를 셀 수 있어요.', vocab:[
    {f:'一、二、三', r:'yī, èr, sān', kr:'이, 얼, 싼', k:'하나, 둘, 셋'},
    {f:'多少钱', r:'duōshao qián', kr:'둬샤오 치엔', k:'얼마예요?'},
    {f:'一百', r:'yībǎi', kr:'이바이', k:'100'},
@@ -876,7 +883,7 @@ zh:{units:[
   ]}
  ]},
  {title:'식당 · 주문 · 결제', lessons:[
-  {id:'zh-2-1', title:'식당에서', vocab:[
+  {id:'zh-2-1', title:'식당에서', tip:'「我要这个」은 「이걸로 주세요」라는 뜻입니다. 「不要辣」처럼 「不要~」는 「~하지 마세요」라는 부정 요청 표현입니다.', vocab:[
    {f:'菜单', r:'càidān', kr:'차이단', k:'메뉴판'},
    {f:'我要这个', r:'wǒ yào zhège', kr:'워 야오 쩌거', k:'이걸로 주세요'},
    {f:'不要辣', r:'bú yào là', kr:'부 야오 라', k:'맵지 않게 해주세요'},
@@ -887,7 +894,7 @@ zh:{units:[
    {tokens:['我要','这个，','不要辣。'], k:'이걸로 주세요, 맵지 않게요.', rd:'wǒ yào zhège, bú yào là.', kr:'워 야오 쩌거, 부 야오 라.', key:2},
    {tokens:['这个','很好吃！'], k:'이거 아주 맛있어요!', rd:'zhège hěn hǎochī!', kr:'쩌거 헌 하오츠!', key:1}
   ]},
-  {id:'zh-2-2', title:'주문하기', vocab:[
+  {id:'zh-2-2', title:'주문하기', tip:'「再来一份」은 「하나 더 주세요」라는 뜻입니다. 「买单」은 「계산할게요」, 「打包」는 「포장해 주세요」라는 식당 표현입니다.', vocab:[
    {f:'再来一份', r:'zài lái yí fèn', kr:'짜이 라이 이 펀', k:'하나 더 주세요'},
    {f:'一杯咖啡', r:'yì bēi kāfēi', kr:'이 베이 카페이', k:'커피 한 잔'},
    {f:'买单', r:'mǎidān', kr:'마이단', k:'계산할게요'},
@@ -898,7 +905,7 @@ zh:{units:[
    {tokens:['再来','一份。'], k:'하나 더 주세요.', rd:'zài lái yí fèn.', kr:'짜이 라이 이 펀.', key:1},
    {tokens:['请','打包。'], k:'포장해 주세요.', rd:'qǐng dǎbāo.', kr:'칭 다바오.', key:1}
   ]},
-  {id:'zh-2-3', title:'결제하기', vocab:[
+  {id:'zh-2-3', title:'결제하기', tip:'「微信支付」와 「支付宝」는 중국에서 흔한 결제 수단입니다. 「可以吗」는 「돼요?」라는 확인 표현으로, 결제 수단을 물을 때 그대로 씁니다.', vocab:[
    {f:'微信支付', r:'Wēixìn zhīfù', kr:'웨이신 즈푸', k:'위챗페이'},
    {f:'支付宝', r:'Zhīfùbǎo', kr:'즈푸바오', k:'알리페이'},
    {f:'现金', r:'xiànjīn', kr:'시엔진', k:'현금'},
@@ -911,7 +918,7 @@ zh:{units:[
   ]}
  ]},
  {title:'길찾기 · 쇼핑 · 감정', lessons:[
-  {id:'zh-3-1', title:'길찾기', vocab:[
+  {id:'zh-3-1', title:'길찾기', tip:'「怎么走」는 「어떻게 가요?」라는 길 묻기 표현입니다. 「左转」은 「왼쪽으로 돌다」, 「前面」은 「앞」이라는 뜻입니다.', vocab:[
    {f:'地铁站', r:'dìtiě zhàn', kr:'디티에 잔', k:'지하철역'},
    {f:'怎么走', r:'zěnme zǒu', kr:'전머 조우', k:'어떻게 가요?'},
    {f:'左转', r:'zuǒ zhuǎn', kr:'줘 좐', k:'왼쪽으로 도세요'},
@@ -922,7 +929,7 @@ zh:{units:[
    {tokens:['一直走，','然后','左转。'], k:'곧장 가서 왼쪽으로 도세요.', rd:'yìzhí zǒu, ránhòu zuǒ zhuǎn.', kr:'이즈 조우, 란호우 줘 좐.', key:2},
    {tokens:['前面','就是','地铁站。'], k:'앞이 바로 지하철역이에요.', rd:'qiánmiàn jiùshì dìtiě zhàn.', kr:'치엔미엔 지우스 디티에 잔.', key:0}
   ]},
-  {id:'zh-3-2', title:'쇼핑 흥정', vocab:[
+  {id:'zh-3-2', title:'쇼핑 흥정', tip:'「太贵了」는 「너무 비싸요」, 「便宜一点」는 「좀 깎아 주세요」라는 흥정 표현입니다. 「吧」를 문장 끝에 붙이면 부드러운 권유가 됩니다.', vocab:[
    {f:'太贵了', r:'tài guì le', kr:'타이 꾸이 러', k:'너무 비싸요'},
    {f:'便宜一点', r:'piányi yìdiǎn', kr:'피엔이 이디엔', k:'좀 깎아 주세요'},
    {f:'试试', r:'shìshi', kr:'스스', k:'해봐도 될까요'},
@@ -933,7 +940,7 @@ zh:{units:[
    {tokens:['可以','试试','吗？'], k:'입어봐도 될까요?', rd:'kěyǐ shìshi ma?', kr:'커이 스스 마?', key:1},
    {tokens:['有别的','颜色吗？'], k:'다른 색 있어요?', rd:'yǒu biéde yánsè ma?', kr:'요우 비에더 옌써 마?', key:0}
   ]},
-  {id:'zh-3-3', title:'감정 표현', vocab:[
+  {id:'zh-3-3', title:'감정 표현', tip:'「我很开心」처럼 「很」을 붙이면 「아주 ~하다」가 됩니다. 「没关系」는 「괜찮아요」라는 뜻으로, 사과를 받았을 때 답으로 씁니다.', vocab:[
    {f:'我很开心', r:'wǒ hěn kāixīn', kr:'워 헌 카이신', k:'아주 기뻐요'},
    {f:'累了', r:'lèi le', kr:'레이 러', k:'피곤해요'},
    {f:'没关系', r:'méi guānxi', kr:'메이 꽌시', k:'괜찮아요'},
@@ -1539,8 +1546,19 @@ function blankEx(lang, L, s, seed){
   var answer = s.tokens[s.key];
   var opts = optionsFor(answer, localBlankPool(lang, L, answer), seed, 4);
   return {type:'blank', tokens:s.tokens.slice(), key:s.key, answer:answer, options:opts,
-          ko:s.k, rd:s.rd || '', kr:s.kr || '', fr:s.fr || '', tn:s.tn || '',
-          audio:s.tokens.join(sepOf(lang))};
+          ko:s.k, rd:s.rd || '', kr:s.kr || '', fr:s.fr || '', tn:s.tn || '', audio:s.tokens.join(sepOf(lang))};
+}
+function typeEx(lang, L, kind){
+  var sep = sepOf(lang);
+  if(kind === 'dict'){
+    var s = L.sentences[2] || L.sentences[0];
+    var answer = s.tokens.join(sep);
+    return {type:'type', sub:'dict', f:answer, ko:s.k, rd:s.rd || '', kr:s.kr || '', fr:'', tn:'',
+            answer:answer, answer2:s.rd || '', audio:answer};
+  }
+  var v = L.vocab[3] || L.vocab[0];
+  return {type:'type', sub:'recall', ko:v.k, rd:v.r || '', kr:v.kr || '', fr:v.fr || '', tn:v.tn || '',
+          answer:v.f, answer2:v.r || '', audio:v.f, f:v.f};
 }
 function genExercises(lang, lessonId){
   var L = lessonById(lang, lessonId);
@@ -1554,8 +1572,8 @@ function genExercises(lang, lessonId){
     matchEx(lang, L, seed+4),
     buildEx(lang, L, s[0], seed+5),
     buildEx(lang, L, s[1], seed+6),
-    blankEx(lang, L, s[1], seed+7),
-    blankEx(lang, L, s[2], seed+8)
+    typeEx(lang, L, 'dict'),
+    typeEx(lang, L, 'recall')
   ];
   list.forEach(function(e,i){ e.id = lessonId + '#' + i; e.lessonId = lessonId; e.lang = lang; });
   return list;
@@ -1568,6 +1586,18 @@ function checkBuild(placed, answer){
 function checkAnswer(ex, value){
   if(ex.type === 'build') return checkBuild(value, ex.answer);
   return norm(value) === norm(ex.answer);
+}
+function stripTones(s){
+  var t = String(s == null ? '' : s);
+  if(t.normalize) t = t.normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+  return t;
+}
+function checkTypeAnswer(ex, value){
+  var v = norm(value);
+  if(v === norm(ex.answer)) return true;
+  if(ex.answer2 && v === norm(ex.answer2)) return true;
+  if(ex.answer2 && norm(stripTones(value)) === norm(stripTones(ex.answer2))) return true;
+  return false;
 }
 function tokensWithAnswer(ex){
   var t = ex.tokens.slice();
@@ -1599,12 +1629,19 @@ function xpFor(mode, maxCombo, wrong){
   y += Math.min(3, Math.ceil(maxCombo/2));
   return Math.min(10, y);                          /* 5 ~ 10 XP */
 }
+function weekKey(today){
+  return Math.floor((dayNum(today) + 3) / 7);
+}
 function streakAfter(streak, today){
   var c = (streak && streak.count) || 0, last = (streak && streak.last) || null;
-  if(!last) return {count:1, last:today};
+  var fw = (streak && streak.fw) || '';
+  if(!last) return {count:1, last:today, fw:fw};
   var d = dayNum(today) - dayNum(last);
-  if(d <= 0) return {count:c, last: d === 0 ? today : last};
-  return {count: d === 1 ? c+1 : 1, last:today};
+  if(d <= 0) return {count:c, last: d === 0 ? today : last, fw:fw};
+  if(d === 1) return {count:c+1, last:today, fw:fw};
+  var wk = weekKey(today);
+  if(d === 2 && fw !== wk) return {count:c, last:today, fw:wk};
+  return {count:1, last:today, fw:fw};
 }
 function dailyAfter(daily, today, gained){
   var base = (daily && daily.date === today) ? (daily.xp || 0) : 0;
@@ -1614,7 +1651,7 @@ function heartDown(h){ return Math.max(0, (h||0) - 1); }
 function heartUp(h){ return Math.min(MAX_HEARTS, (h||0) + 1); }
 function goalPct(xp){ return Math.max(0, Math.min(100, Math.round(((xp||0)/GOAL)*100))); }
 function defaultState(){
-  return {lang:'en', xp:0, streak:{count:0,last:null}, hearts:MAX_HEARTS,
+  return {lang:'en', xp:0, streak:{count:0,last:null,fw:''}, hearts:MAX_HEARTS,
           progress:{en:{},ja:{},zh:{}}, mistakes:[], daily:{date:null,xp:0}};
 }
 /*__CORE_END__*/
@@ -1805,7 +1842,7 @@ function loadState(){
   if(typeof l === 'string' && LANGS.indexOf(l) >= 0) S.lang = l;
   xp = lsGet(STORE.xp); if(typeof xp === 'number' && isFinite(xp)) S.xp = xp;
   st = lsGet(STORE.streak);
-  if(st && typeof st === 'object' && typeof st.count === 'number') S.streak = {count:st.count, last:st.last || null};
+  if(st && typeof st === 'object' && typeof st.count === 'number') S.streak = {count:st.count, last:st.last || null, fw:st.fw || ''};
   h = lsGet(STORE.hearts); if(typeof h === 'number' && isFinite(h)) S.hearts = Math.max(0, Math.min(MAX_HEARTS, h));
   LANGS.forEach(function(lang){
     var p = lsGet(STORE.prog(lang));
@@ -2273,14 +2310,15 @@ function startLesson(lessonId, mode){
   var lang = S.lang;
   var L = lessonById(lang, lessonId);
   if(!L) return;
-  if(mode === 'lesson' && S.hearts <= 0){ openHeartsSheet(); return; }
+  var isNew = mode === 'lesson' && !((S.progress[lang] || {})[lessonId]);
   sess = {
-    lang:lang, lessonId:lessonId, mode:mode, title:L.title,
+    lang:lang, lessonId:lessonId, mode:mode, title:L.title, tip:(isNew && L.tip) ? L.tip : '',
     exercises:genExercises(lang, lessonId),
     idx:0, wrong:0, combo:0, maxCombo:0, selected:null, placed:[], phase:'answer',
     match:null, flash:null, xpGain:0, heartsBefore:S.hearts
   };
   beginExercise();
+  if(sess.tip) sess.phase = 'intro';
   $('player').hidden = false;
   document.body.classList.add('playing');
   renderPlayer();
@@ -2312,6 +2350,15 @@ function renderPlayer(){
   var body = $('pBody'), foot = $('pFoot'), ex = curEx();
   if(sess.phase === 'done'){ body.innerHTML = resultHTML(); foot.innerHTML = resultFoot(); $('pFill').style.width='100%'; $('pHearts').textContent='❤️ '+S.hearts; $('pCount').textContent='완료'; return; }
   if(sess.phase === 'fail'){ body.innerHTML = failHTML(); foot.innerHTML = failFoot(); $('pHearts').textContent='❤️ '+S.hearts; return; }
+  if(sess.phase === 'intro'){
+    body.innerHTML = introHTML();
+    foot.innerHTML = '<button class="btn" data-act="begin">시작하기</button>';
+    $('pFill').style.width = '0%';
+    $('pHearts').textContent = '❤️ ' + S.hearts;
+    $('pCount').textContent = '준비';
+    body.scrollTop = 0;
+    return;
+  }
   $('pFill').style.width = Math.round((sess.idx / sess.exercises.length) * 100) + '%';
   $('pHearts').textContent = '❤️ ' + S.hearts;
   $('pCount').textContent = (sess.idx+1) + '/' + sess.exercises.length;
@@ -2321,7 +2368,9 @@ function renderPlayer(){
 }
 function headHTML(q, ex){
   var combo = sess.combo >= 2 ? '<div class="combo">🔥 연속 ' + sess.combo + '</div>' : '';
-  var mode = sess.mode === 'lesson' ? '' : '<span class="tag gold">' + (sess.mode==='review'?'복습 모드 · 하트 소모 없음':'연습 모드 · 하트 소모 없음') + '</span>';
+  var mode = sess.mode === 'lesson'
+    ? (S.hearts <= 0 ? '<span class="tag">❤️ 소진 · 이번 레슨은 차감 없어요</span>' : '')
+    : '<span class="tag gold">' + (sess.mode==='review'?'복습 모드 · 하트 소모 없음':'연습 모드 · 하트 소모 없음') + '</span>';
   return '<div class="exhead"><h2 class="qtxt">' + q + '</h2>' + combo + '</div>' + (mode ? '<div style="margin:-6px 0 10px">' + mode + '</div>' : '');
 }
 function exerciseHTML(ex){
@@ -2330,7 +2379,35 @@ function exerciseHTML(ex){
   if(ex.type === 'build') return buildHTML(ex);
   if(ex.type === 'blank') return blankHTML(ex);
   if(ex.type === 'match') return matchHTML(ex);
+  if(ex.type === 'type') return typeHTML(ex);
   return '';
+}
+function introHTML(){
+  return '<div class="qcard"><div class="res-emoji">📖</div>'
+    + '<h2 class="qtxt" style="text-align:center">' + esc(sess.title) + '</h2>'
+    + '<p class="tiptext">' + esc(sess.tip) + '</p>'
+    + '<div class="qsub">8문제 · 듣고 · 고르고 · 직접 써 봐요</div></div>';
+}
+function actBegin(){
+  if(!sess || sess.phase !== 'intro') return;
+  sess.phase = 'answer';
+  beginExercise();
+  renderPlayer();
+}
+function typeHTML(ex){
+  var isDict = ex.sub === 'dict';
+  var q = isDict ? '들은 문장을 그대로 써보세요' : '뜻에 맞는 표현을 직접 써보세요';
+  var listen = isDict
+    ? '<button class="spk" data-act="speak" data-text="' + esc(ex.audio) + '" data-lang="' + sess.lang + '" aria-label="문장 듣기">🔊 듣기</button>'
+    : '';
+  var alt = (sess.lang !== 'en' && ex.answer2)
+    ? '<div class="qread muted">로마자·병음으로도 쓸 수 있어요</div>' : '';
+  return headHTML(q, ex)
+    + '<div class="qcard"><div class="qword ko">' + esc(ex.ko) + '</div>'
+    + listen
+    + '<input class="type-input" id="typeAns" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="done" placeholder="' + (isDict ? '들은 대로 입력해 보세요' : '표현을 입력해 보세요') + '">'
+    + alt
+    + '</div>';
 }
 function choiceHTML(ex){
   var f2k = ex.dir === 'f2k';
@@ -2437,6 +2514,7 @@ function readyToCheck(){
   if(!ex) return false;
   if(ex.type === 'choice' || ex.type === 'blank') return sess.selected != null;
   if(ex.type === 'build') return sess.placed.length > 0;
+  if(ex.type === 'type') return norm((document.getElementById('typeAns') || {}).value || '') !== '';
   return false;
 }
 function footHTML(){
@@ -2465,7 +2543,7 @@ function footHTML(){
   if(sess.phase === 'fb-no'){
     var e2 = curEx();
     var read = sess.lang === 'en' ? '' : guideOf(e2);
-    return '<div class="fb no"><div class="fbt">아쉬워요' + (sess.mode==='lesson' ? ' · ❤️ 1개 감소' : '') + '</div>'
+    return '<div class="fb no"><div class="fbt">아쉬워요' + ((sess.mode==='lesson' && sess.lostHeart) ? ' · ❤️ 1개 감소' : '') + '</div>'
       + '<div class="fbs">정답: <span class="ans">' + esc(answerText(e2)) + '</span>'
       + (e2.ko ? '<br>' + esc(e2.ko) : '')
       + (read ? '<br><span class="rd">' + esc(read) + '</span>' : '')
@@ -2505,6 +2583,7 @@ function onCorrect(ex){
 }
 function onWrong(ex, note){
   sess.wrong++; sess.combo = 0;
+  sess.lostHeart = sess.mode === 'lesson' && S.hearts > 0;
   if(sess.mode === 'lesson'){ S.hearts = heartDown(S.hearts); persist(); }
   addMistake(ex);
   sess.phase = 'fb-no';
@@ -2539,6 +2618,11 @@ function actCheck(){
   if(!readyToCheck()) return;
   var ok = false;
   if(ex.type === 'choice' || ex.type === 'blank') ok = checkAnswer(ex, ex.options[sess.selected]);
+  else if(ex.type === 'type'){
+    var v = (document.getElementById('typeAns') || {}).value || '';
+    if(!norm(v)){ toast('답을 입력해 보세요'); return; }
+    ok = checkTypeAnswer(ex, v);
+  }
   else if(ex.type === 'build'){
     var tokens = sess.placed.map(function(bi){ return ex.tokens[bi]; });
     ok = checkBuild(tokens, ex.answer);
@@ -2576,6 +2660,7 @@ function actMatchSide(side, pos){
       m.flash = {l:wrongL, r:wrongR};
       m.selL = null; m.selR = null;
       sess.wrong++; sess.combo = 0;
+      sess.lostHeart = sess.mode === 'lesson' && S.hearts > 0;
       if(sess.mode === 'lesson'){ S.hearts = heartDown(S.hearts); }
       var p = ex.pairs[wrongPi];
       var mEx = {id: ex.id + '#' + wrongPi, lessonId: ex.lessonId, lang: sess.lang, type:'choice', dir:'f2k',
@@ -2600,7 +2685,6 @@ function actMatchSide(side, pos){
 function actNext(){
   if(!sess) return;
   if(sess.phase !== 'fb-ok' && sess.phase !== 'fb-no') return;
-  if(sess.mode === 'lesson' && S.hearts <= 0){ sess.phase = 'fail'; renderPlayer(); return; }
   sess.idx++;
   if(sess.idx >= sess.exercises.length){ finishLesson(); return; }
   beginExercise();
@@ -2661,6 +2745,7 @@ function resultHTML(){
     + '</div>'
     + '<div class="res-goal"><div class="goal-row"><span>오늘의 목표</span><span>' + Math.min(S.daily.xp, GOAL) + ' / ' + GOAL + ' XP</span></div>'
     + '<div class="track"><div class="fill" style="width:' + goalPct(S.daily.xp) + '%"></div></div></div>'
+    + ((sess.mode === 'lesson' && S.hearts === 0 && (sess.heartsBefore || 0) > 0) ? '<div class="res-tip">하트가 다 떨어졌지만 끝까지 풀었어요. 복습하면 ❤️를 되찾을 수 있어요.</div>' : '')
     + (nextId ? '<div class="res-next">다음 레슨: ' + esc(lessonById(sess.lang, nextId).title) + ' 🚀</div>'
               : '<div class="res-next">' + (completedCount(sess.lang, S.progress[sess.lang]||{}) >= 9 ? META[sess.lang].name + ' 코스 9레슨을 모두 완료했어요! 👑' : (PL_LOCK.isOpen() ? '' : 'Unit 2·3은 지인 초대코드로 열리는 심화 코스예요. 🎟️')) + '</div>')
     + (sess.mode === 'review' ? '<div class="res-tip">남은 오답은 단어장에서 다시 복습할 수 있어요.</div>' : '')
@@ -2737,8 +2822,12 @@ function submitInvite(){
 }
 function onKeyDown(e){
   var t = e && e.target;
-  if(!t || t.id !== 'inviteCode') return;
-  if(e.key === 'Enter' || e.keyCode === 13){ e.preventDefault(); submitInvite(); }
+  if(!t) return;
+  if(t.id === 'inviteCode'){
+    if(e.key === 'Enter' || e.keyCode === 13){ e.preventDefault(); submitInvite(); }
+    return;
+  }
+  if(t.id === 'typeAns' && (e.key === 'Enter' || e.keyCode === 13)){ e.preventDefault(); actCheck(); }
 }
 /* --- 따라 말하기(발음 연습) --- */
 var micRec = null;
@@ -2995,8 +3084,9 @@ function resetAll(){
 }
 function openStreakSheet(){
   var last = prettyDate(S.streak.last);
+  var freezeLeft = (S.streak.fw || '') !== weekKey(todayStr());
   openSheet('<h3>🔥 연속 ' + (S.streak.count||0) + '일</h3>'
-    + '<p>하루에 레슨을 하나 이상 완료하면 연속 기록이 이어져요. 하루를 건너뛰면 1일부터 다시 시작해요. 그래도 괜찮아요. 다시 쌓아가면 돼요.<br>마지막 학습: ' + esc(last) + '</p>'
+    + '<p>하루에 레슨을 하나 이상 완료하면 연속 기록이 이어져요. 하루를 건너뛰면 1일부터 다시 시작하지만, 일주일에 한 번은 자동으로 보호돼요. 그래도 괜찮아요. 다시 쌓아가면 돼요.<br>마지막 학습: ' + esc(last) + '<br>이번 주 스트릭 보호: ' + (freezeLeft ? '1회 남음' : '사용했어요') + '</p>'
     + '<button class="btn" data-act="closeSheet">알겠어요</button>');
 }
 
@@ -3048,6 +3138,7 @@ function onClick(e){
   else if(act === 'unplace') actUnplace(parseInt(d.i,10));
   else if(act === 'check') actCheck();
   else if(act === 'next') actNext();
+  else if(act === 'begin') actBegin();
   else if(act === 'ml') actMatchSide('l', parseInt(d.pos,10));
   else if(act === 'mr') actMatchSide('r', parseInt(d.pos,10));
   else if(act === 'speak'){ e.preventDefault(); speak(btn.getAttribute('data-text'), d.lang); }
@@ -3091,6 +3182,10 @@ function onClick(e){
 }
 function onInput(e){
   if(e.target && e.target.id === 'q'){ bookQ = e.target.value || ''; renderBookList(); }
+  else if(e.target && e.target.id === 'typeAns'){
+    var b = document.querySelector('[data-act="check"]');
+    if(b){ var ok = norm(e.target.value) !== ''; b.disabled = !ok; b.classList.toggle('off', !ok); }
+  }
 }
 var resizeTimer = null;
 function onResize(){
