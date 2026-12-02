@@ -1913,11 +1913,20 @@ function voiceAudioEl(){
       el.setAttribute('preload', 'none');
       document.body.appendChild(el);
     }
+    if(el && el.addEventListener){
+      try{ el.addEventListener('timeupdate', onClipTime, false); }catch(e){}
+    }
     voiceEl = el || null;
   }catch(e){ voiceEl = null; }
   return voiceEl;
 }
-var clipTimer = null;
+var clipEnd = 0;
+/* 재생 위치가 끝 지점에 닿으면 멈춘다. 시작이 늦어져도 잘리지 않게 위치로 판단한다. */
+function onClipTime(){
+  var el = voiceEl;
+  if(!el || !clipEnd || el.paused) return;
+  if(el.currentTime >= clipEnd - 0.12){ try{ el.pause(); }catch(e){} }
+}
 /* 레슨 스프라이트(MP3 한 파일)에서 start 위치로 옮겨 dur 만큼만 들려준다.
    시작 위치는 메타데이터가 오기 전에 지정해 두어야 아이폰이 그 자리에서 시작한다. */
 function playClip(src, startMs, durMs, onFail){
@@ -1936,6 +1945,7 @@ function playClip(src, startMs, durMs, onFail){
       if(typeof el.load === 'function') el.load();
     }
     try{ el.currentTime = start; }catch(e){}   /* 0이면 처음부터(앞 곡 위치가 남지 않게) */
+    clipEnd = dur > 0 ? start + dur : 0;
     var pr = el.play();
     if(pr && pr.then) pr.then(function(){}, fail);
     if(start > 0 && el.addEventListener){
@@ -1945,10 +1955,6 @@ function playClip(src, startMs, durMs, onFail){
       };
       el.addEventListener('loadedmetadata', fix);
     }
-    if(clipTimer) clearTimeout(clipTimer);
-    clipTimer = setTimeout(function(){
-      try{ if(!el.paused) el.pause(); }catch(e){}
-    }, (dur > 0 ? dur : 3) * 1000 + 150);
     return true;
   }catch(e){ fail(); return false; }
 }
