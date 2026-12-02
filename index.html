@@ -1510,7 +1510,7 @@ function renderMap(){
       + '<div class="u-prog">' + unitDone + '/' + u.lessons.length + '</div></div>'
       + (inviteUnit
           ? '<div class="u-note">🔒 지인 전용 · 추후 유료 코스</div>'
-          : (ui > 0 ? '<div class="u-note open">✨ 지인 패스로 열렸어요</div>' : ''))
+          : (ui > 0 ? '<div class="u-note open">✨ 지인 패스로 열렸어요 · 레슨은 순서대로</div>' : ''))
       + '<div class="path">';
     u.lessons.forEach(function(l, li){
       var gi = ui*3 + li;
