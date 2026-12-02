@@ -286,6 +286,8 @@ body.playing .tabbar{display:none}
   min-height:62px; display:flex; flex-wrap:wrap; gap:8px; align-items:flex-start;
   padding:8px 2px 10px; border-bottom:2px dashed var(--line); margin-top:4px;
 }
+.answerline.tight{gap:3px}
+.answerline.tight .chip{padding:9px 7px}
 .answerline .ph{color:var(--muted); font-size:13px; font-weight:700; padding:8px 2px}
 .match{display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-top:14px}
 .mcol{display:flex; flex-direction:column; gap:9px}
@@ -367,6 +369,48 @@ body.playing .tabbar{display:none}
 .sheet h3{margin:0 0 6px; font-size:18px}
 .sheet p{margin:0 0 12px; font-size:13px; color:var(--muted); font-weight:700; line-height:1.55}
 .sheet .btn{margin-top:8px}
+
+/* in-app browser tip */
+.inapp-tip{
+  padding:8px 14px 9px; background:var(--blue-l);
+  color:var(--blue-t); border-bottom:1px solid var(--line);
+  font-size:11.5px; font-weight:800; line-height:1.4;
+}
+.inapp-tip .tip-txt{word-break:keep-all}
+.inapp-tip .tip-txt b{font-weight:900}
+.inapp-tip .tip-btns{display:flex; align-items:center; gap:6px; margin-top:6px; flex-wrap:wrap}
+.inapp-tip .tip-btn{
+  border:0; border-radius:9px; padding:6px 10px; background:var(--blue); color:#fff;
+  font-size:11px; font-weight:900; white-space:nowrap;
+}
+.inapp-tip .tip-btn:active{opacity:.8}
+.inapp-tip .tip-x{
+  border:0; background:none; color:var(--blue-t); font-size:14px; line-height:1;
+  padding:4px 6px; margin-left:auto; opacity:.75;
+}
+
+/* 발음 연습(마이크) */
+.spk.mic{background:var(--green-l); color:var(--green-t)}
+.mic-word{font-family:Jua,"Pretendard Variable",Pretendard,"Hiragino Sans","PingFang SC",system-ui,sans-serif; font-size:24px; text-align:center; line-height:1.3; word-break:keep-all}
+.mic-read{font-size:12px; color:var(--blue-t); font-weight:800; text-align:center; margin-top:-2px}
+.mic-no{
+  margin:12px 0 0; padding:11px 12px; border-radius:12px; background:var(--bg2);
+  color:var(--text); font-size:12.5px; font-weight:800; text-align:center; line-height:1.5;
+}
+.mic-no .dim{color:var(--muted); font-weight:700; font-size:11.5px}
+.mic-live{
+  margin:11px 0 0; font-size:12px; font-weight:800; color:var(--muted); text-align:center;
+}
+.mic-live.on{color:var(--red-t)}
+.mic-out{margin-top:4px}
+.mic-score{font-family:Jua,"Pretendard Variable",Pretendard,sans-serif; font-size:30px; text-align:center; color:var(--green-t); line-height:1.1}
+.mic-heard{font-size:12px; font-weight:800; color:var(--text); text-align:center; margin-top:2px}
+.mic-msg{font-size:12px; font-weight:800; color:var(--muted); text-align:center; margin-top:4px}
+.vfr{font-size:12px; color:var(--blue-t); font-weight:800; margin-top:2px}
+.tip-note{
+  margin:8px 0 0; padding:9px 11px; border-radius:12px; background:var(--bg2);
+  color:var(--muted); font-size:11px; font-weight:700; line-height:1.5; word-break:keep-all;
+}
 
 /* wide */
 @media (min-width:900px){
@@ -482,6 +526,11 @@ body.playing .tabbar{display:none}
   </div>
 </header>
 
+<div class="inapp-tip" id="inappTip" hidden>
+  <div class="tip-txt" id="inappTipTxt"></div>
+  <div class="tip-btns" id="inappTipBtns"></div>
+</div>
+
 <nav class="langbar" id="langbar" aria-label="학습 언어 선택"></nav>
 
 <div class="goal">
@@ -498,6 +547,7 @@ body.playing .tabbar{display:none}
         <input id="q" class="search" type="search" placeholder="표현 검색 · 한국어 / 원문 / 발음" autocomplete="off">
       </div>
       <div class="chiprow" id="bookChips"></div>
+      <div class="tip-note" id="bookTip" hidden></div>
     </div>
     <div class="book-grid">
       <div id="reviewCard"></div>
@@ -517,7 +567,7 @@ body.playing .tabbar{display:none}
     <button class="foot-btn" data-act="resetAsk">학습 기록 지우기</button>
     <span class="foot-dot">·</span>
     <a class="foot-btn" href="https://github.com/ddongsddongs/pickle-lingo" target="_blank" rel="noopener">GitHub</a>
-    <span class="foot-ver">v1.1</span>
+    <span class="foot-ver">v1.2</span>
   </div>
 </footer>
 
@@ -538,6 +588,7 @@ body.playing .tabbar{display:none}
 </div>
 
 <div class="toast" id="toast"></div>
+<audio id="voiceAudio" preload="none"></audio>
 <div class="sheet-wrap" id="sheetWrap" hidden>
   <div class="sheet-bg" data-act="closeSheet"></div>
   <div class="sheet" id="sheet"></div>
@@ -789,11 +840,11 @@ zh:{units:[
    {f:'我是韩国人', r:'wǒ shì hánguó rén', kr:'워 스 한궈런', k:'저는 한국인입니다'},
    {f:'很高兴认识你', r:'hěn gāoxìng rènshi nǐ', kr:'헌 가오싱 런스 니', k:'만나서 반가워요'},
    {f:'你叫什么名字', r:'nǐ jiào shénme míngzi', kr:'니 지아오 션머 밍즈', k:'이름이 뭐예요?'},
-   {f:'这位是', r:'zhè wèi shì', kr:'저 웨이 스', k:'이분은 ~입니다'}
+   {f:'这位是', r:'zhè wèi shì', kr:'쩌 웨이 스', k:'이분은 ~입니다'}
   ], sentences:[
    {tokens:['我','叫','金民秀。'], k:'제 이름은 김민수입니다.', rd:'wǒ jiào Jīn Mínxiù.', kr:'워 지아오 진 민시우.', key:1},
    {tokens:['你','叫什么','名字？'], k:'이름이 뭐예요?', rd:'nǐ jiào shénme míngzi?', kr:'니 지아오 션머 밍즈?', key:1},
-   {tokens:['这位','是','我的','朋友。'], k:'이분은 제 친구예요.', rd:'zhè wèi shì wǒ de péngyou.', kr:'저 웨이 스 워더 펑요우.', key:1}
+   {tokens:['这位','是','我的','朋友。'], k:'이분은 제 친구예요.', rd:'zhè wèi shì wǒ de péngyou.', kr:'쩌 웨이 스 워더 펑요우.', key:1}
   ]},
   {id:'zh-1-3', title:'숫자와 돈', vocab:[
    {f:'一、二、三', r:'yī, èr, sān', kr:'이, 얼, 싼', k:'하나, 둘, 셋'},
@@ -802,7 +853,7 @@ zh:{units:[
    {f:'两个', r:'liǎng ge', kr:'리앙 거', k:'두 개'},
    {f:'十点', r:'shí diǎn', kr:'스 디엔', k:'10시'}
   ], sentences:[
-   {tokens:['这个','多少钱？'], k:'이거 얼마예요?', rd:'zhège duōshao qián?', kr:'저거 둬샤오 치엔?', key:1},
+   {tokens:['这个','多少钱？'], k:'이거 얼마예요?', rd:'zhège duōshao qián?', kr:'쩌거 둬샤오 치엔?', key:1},
    {tokens:['我','要','两个。'], k:'두 개 주세요.', rd:'wǒ yào liǎng ge.', kr:'워 야오 리앙 거.', key:2},
    {tokens:['现在','十点。'], k:'지금 10시예요.', rd:'xiànzài shí diǎn.', kr:'시엔짜이 스 디엔.', key:1}
   ]}
@@ -810,14 +861,14 @@ zh:{units:[
  {title:'식당 · 주문 · 결제', lessons:[
   {id:'zh-2-1', title:'식당에서', vocab:[
    {f:'菜单', r:'càidān', kr:'차이단', k:'메뉴판'},
-   {f:'我要这个', r:'wǒ yào zhège', kr:'워 야오 저거', k:'이걸로 주세요'},
+   {f:'我要这个', r:'wǒ yào zhège', kr:'워 야오 쩌거', k:'이걸로 주세요'},
    {f:'不要辣', r:'bú yào là', kr:'부 야오 라', k:'맵지 않게 해주세요'},
    {f:'好吃', r:'hǎochī', kr:'하오츠', k:'맛있어요'},
-   {f:'服务员', r:'fúwùyuán', kr:'푸우위엔', k:'종업원'}
+   {f:'服务员', r:'fúwùyuán', kr:'푸우위안', k:'종업원'}
   ], sentences:[
-   {tokens:['服务员，','菜单','在哪儿？'], k:'종업원, 메뉴판 어디 있어요?', rd:'fúwùyuán, càidān zài nǎr?', kr:'푸우위엔, 차이단 짜이 나르?', key:1},
-   {tokens:['我要','这个，','不要辣。'], k:'이걸로 주세요, 맵지 않게요.', rd:'wǒ yào zhège, bú yào là.', kr:'워 야오 저거, 부 야오 라.', key:2},
-   {tokens:['这个','很好吃！'], k:'이거 아주 맛있어요!', rd:'zhège hěn hǎochī!', kr:'저거 헌 하오츠!', key:1}
+   {tokens:['服务员，','菜单','在哪儿？'], k:'종업원, 메뉴판 어디 있어요?', rd:'fúwùyuán, càidān zài nǎr?', kr:'푸우위안, 차이단 짜이 나르?', key:1},
+   {tokens:['我要','这个，','不要辣。'], k:'이걸로 주세요, 맵지 않게요.', rd:'wǒ yào zhège, bú yào là.', kr:'워 야오 쩌거, 부 야오 라.', key:2},
+   {tokens:['这个','很好吃！'], k:'이거 아주 맛있어요!', rd:'zhège hěn hǎochī!', kr:'쩌거 헌 하오츠!', key:1}
   ]},
   {id:'zh-2-2', title:'주문하기', vocab:[
    {f:'再来一份', r:'zài lái yí fèn', kr:'짜이 라이 이 펀', k:'하나 더 주세요'},
@@ -879,6 +930,386 @@ zh:{units:[
  ]}
 ]}
 };
+
+/*__I18N_START__*/
+/* ===== 1b. 읽기 보조 — 일본어 후리가나 · 중국어 성조 번호 =====
+   표기(f·r)는 그대로 두고, 읽기를 도울 정보만 덧붙인다.
+   이 표는 tmp_lingo/make_i18n.py가 만들어 넣는다(직접 고치지 말 것). */
+var JA_KANA = {
+  "よろしくお願いします": "よろしくおねがいします",
+  "大丈夫です": "だいじょうぶです",
+  "失礼します": "しつれいします",
+  "お世話になっております": "おせわになっております",
+  "おすすめは何ですか": "おすすめはなんですか",
+  "お会計をお願いします": "おかいけいをおねがいします",
+  "水をください": "みずをください",
+  "袋をお願いします": "ふくろをおねがいします",
+  "温めますか": "あたためますか",
+  "試着してもいいですか": "しちゃくしてもいいですか",
+  "カードで払えますか": "カードではらえますか",
+  "別の色": "べつのいろ",
+  "千円": "せんえん",
+  "現金": "げんきん",
+  "領収書": "りょうしゅうしょ",
+  "電車": "でんしゃ",
+  "切符": "きっぷ",
+  "何番線": "なんばんせん",
+  "乗り換え": "のりかえ",
+  "終電": "しゅうでん",
+  "右に曲がる": "みぎにまがる",
+  "交差点": "こうさてん",
+  "駅はどこですか": "えきはどこですか",
+  "近い": "ちかい",
+  "予約": "よやく",
+  "部屋": "へや",
+  "はじめまして。よろしくお願いします。": "はじめまして。よろしくおねがいします。",
+  "こんにちは。お元気ですか。": "こんにちは。おげんきですか。",
+  "手伝ってくれてありがとうございます。": "てつだってくれてありがとうございます。",
+  "いいえ、大丈夫です。": "いいえ、だいじょうぶです。",
+  "先に失礼します。": "さきにしつれいします。",
+  "おすすめは何ですか。": "おすすめはなんですか。",
+  "お会計をお願いします。": "おかいけいをおねがいします。",
+  "袋はいりません。": "ふくろはいりません。",
+  "別の色はありますか。": "べつのいろはありますか。",
+  "カードで払えますか。": "カードではらえますか。",
+  "これを試着してもいいですか。": "これをしちゃくしてもいいですか。",
+  "千円でお願いします。": "せんえんでおねがいします。",
+  "領収書をください。": "りょうしゅうしょをください。",
+  "切符はどこで買えますか。": "きっぷはどこでかえますか。",
+  "この電車は何番線ですか。": "このでんしゃはなんばんせんですか。",
+  "新宿で乗り換えてください。": "しんじゅくでのりかえてください。",
+  "駅はどこですか。": "えきはどこですか。",
+  "この道をまっすぐ行ってください。": "このみちをまっすぐいってください。",
+  "次の交差点を右に曲がってください。": "つぎのこうさてんをみぎにまがってください。",
+  "予約しています。": "よやくしています。",
+  "チェックインをお願いします。": "チェックインをおねがいします。",
+  "Wi-Fiのパスワードは何ですか。": "Wi-Fiのパスワードはなんですか。"
+};
+var ZH_TONE = {
+  "nǐ hǎo": "ni3 hao3",
+  "xièxie": "xie4-xie5",
+  "duìbuqǐ": "dui4-bu5-qi3",
+  "zàijiàn": "zai4-jian4",
+  "zǎoshang hǎo": "zao3-shang5 hao3",
+  "nǐ hǎo, hěn gāoxìng rènshi nǐ.": "ni3 hao3, hen3 gao1-xing4 ren4-shi5 ni3.",
+  "duìbuqǐ, wǒ chídào le.": "dui4-bu5-qi3, wo3 chi2-dao4 le5.",
+  "míngtiān zàijiàn!": "ming2-tian1 zai4-jian4!",
+  "wǒ jiào": "wo3 jiao4",
+  "wǒ shì hánguó rén": "wo3 shi4 han2-guo2 ren2",
+  "hěn gāoxìng rènshi nǐ": "hen3 gao1-xing4 ren4-shi5 ni3",
+  "nǐ jiào shénme míngzi": "ni3 jiao4 shen2-me5 ming2-zi5",
+  "zhè wèi shì": "zhe4 wei4 shi4",
+  "wǒ jiào Jīn Mínxiù.": "wo3 jiao4 jin1 min2-xiu4.",
+  "nǐ jiào shénme míngzi?": "ni3 jiao4 shen2-me5 ming2-zi5?",
+  "zhè wèi shì wǒ de péngyou.": "zhe4 wei4 shi4 wo3 de5 peng2-you5.",
+  "yī, èr, sān": "yi1, er4, san1",
+  "duōshao qián": "duo1-shao5 qian2",
+  "yībǎi": "yi1-bai3",
+  "liǎng ge": "liang3 ge5",
+  "shí diǎn": "shi2 dian3",
+  "zhège duōshao qián?": "zhe4-ge5 duo1-shao5 qian2?",
+  "wǒ yào liǎng ge.": "wo3 yao4 liang3 ge5.",
+  "xiànzài shí diǎn.": "xian4-zai4 shi2 dian3.",
+  "càidān": "cai4-dan1",
+  "wǒ yào zhège": "wo3 yao4 zhe4-ge5",
+  "bú yào là": "bu2 yao4 la4",
+  "hǎochī": "hao3-chi1",
+  "fúwùyuán": "fu2-wu4-yuan2",
+  "fúwùyuán, càidān zài nǎr?": "fu2-wu4-yuan2, cai4-dan1 zai4 nar3?",
+  "wǒ yào zhège, bú yào là.": "wo3 yao4 zhe4-ge5, bu2 yao4 la4.",
+  "zhège hěn hǎochī!": "zhe4-ge5 hen3 hao3-chi1!",
+  "zài lái yí fèn": "zai4 lai2 yi2 fen4",
+  "yì bēi kāfēi": "yi4 bei1 ka1-fei1",
+  "mǎidān": "mai3-dan1",
+  "dǎbāo": "da3-bao1",
+  "shǎo yìdiǎn": "shao3 yi4-dian3",
+  "lái yì bēi kāfēi.": "lai2 yi4 bei1 ka1-fei1.",
+  "zài lái yí fèn.": "zai4 lai2 yi2 fen4.",
+  "qǐng dǎbāo.": "qing3 da3-bao1.",
+  "Wēixìn zhīfù": "wei1-xin4 zhi1-fu4",
+  "Zhīfùbǎo": "zhi1-fu4-bao3",
+  "xiànjīn": "xian4-jin1",
+  "fāpiào": "fa1-piao4",
+  "kěyǐ ma": "ke3-yi3 ma5",
+  "Wēixìn zhīfù kěyǐ ma?": "wei1-xin4 zhi1-fu4 ke3-yi3 ma5?",
+  "wǒ yòng xiànjīn.": "wo3 yong4 xian4-jin1.",
+  "qǐng gěi wǒ fāpiào.": "qing3 gei3 wo3 fa1-piao4.",
+  "dìtiě zhàn": "di4-tie3 zhan4",
+  "zěnme zǒu": "zen3-me5 zou3",
+  "zuǒ zhuǎn": "zuo3 zhuan3",
+  "qiánmiàn": "qian2-mian4",
+  "yuǎn bu yuǎn": "yuan3 bu5 yuan3",
+  "dìtiě zhàn zěnme zǒu?": "di4-tie3 zhan4 zen3-me5 zou3?",
+  "yìzhí zǒu, ránhòu zuǒ zhuǎn.": "yi4-zhi2 zou3, ran2-hou4 zuo3 zhuan3.",
+  "qiánmiàn jiùshì dìtiě zhàn.": "qian2-mian4 jiu4-shi4 di4-tie3 zhan4.",
+  "tài guì le": "tai4 gui4 le5",
+  "piányi yìdiǎn": "pian2-yi5 yi4-dian3",
+  "shìshi": "shi4-shi5",
+  "yǒu biéde yánsè ma": "you3 bie2-de5 yan2-se4 ma5",
+  "wǒ mǎi le": "wo3 mai3 le5",
+  "tài guì le, piányi yìdiǎn ba.": "tai4 gui4 le5, pian2-yi5 yi4-dian3 ba5.",
+  "kěyǐ shìshi ma?": "ke3-yi3 shi4-shi5 ma5?",
+  "yǒu biéde yánsè ma?": "you3 bie2-de5 yan2-se4 ma5?",
+  "wǒ hěn kāixīn": "wo3 hen3 kai1-xin1",
+  "lèi le": "lei4 le5",
+  "méi guānxi": "mei2 guan1-xi5",
+  "tài hǎo le": "tai4 hao3 le5",
+  "yǒudiǎn guì": "you3-dian3 gui4",
+  "jīntiān wǒ hěn kāixīn.": "jin1-tian1 wo3 hen3 kai1-xin1.",
+  "méi guānxi, bié dānxīn.": "mei2 guan1-xi5, bie2 dan1-xin1.",
+  "tài hǎo le! wǒmen zǒu ba.": "tai4 hao3 le5! wo3-men5 zou3 ba5."
+};
+function applyReadings(){
+  LANGS.forEach(function(lang){
+    DATA[lang].units.forEach(function(u){
+      u.lessons.forEach(function(l){
+        l.vocab.forEach(function(v){
+          if(lang === 'ja' && JA_KANA[v.f]) v.fr = JA_KANA[v.f];
+          if(lang === 'zh' && ZH_TONE[v.r]) v.tn = ZH_TONE[v.r];
+        });
+        l.sentences.forEach(function(s){
+          var text = s.tokens.join(sepOf(lang));
+          if(lang === 'ja' && JA_KANA[text]) s.fr = JA_KANA[text];
+          if(lang === 'zh' && ZH_TONE[s.rd]) s.tn = ZH_TONE[s.rd];
+        });
+      });
+    });
+  });
+}
+applyReadings();
+/*__I18N_END__*/
+
+/*__AUDIO_START__*/
+/* ===== 1c. 음성 파일 — 원어민 음성을 미리 만들어 둔 audio/ 폴더 =====
+   window.speechSynthesis가 없는 인앱 브라우저·iOS 웹뷰에서도 <audio>로 재생된다.
+   이 표는 tmp_lingo/make_audio.py가 만들어 넣는다(직접 고치지 말 것). */
+var VOICE = {
+ en:{
+  "Hello": "en/22032c38.mp3",
+  "Thank you": "en/db330267.mp3",
+  "Excuse me": "en/88295e7a.mp3",
+  "Good morning": "en/3e0f305c.mp3",
+  "See you later": "en/5ef5403e.mp3",
+  "Nice to meet you": "en/e4c82268.mp3",
+  "Thank you for your help.": "en/c7077f48.mp3",
+  "Good morning, how are you?": "en/e655f1eb.mp3",
+  "coffee": "en/9db7bdfe.mp3",
+  "iced Americano": "en/66c8e5aa.mp3",
+  "for here": "en/14a83e5e.mp3",
+  "to go": "en/0004ddd8.mp3",
+  "How much is it?": "en/0695dfdc.mp3",
+  "I'd like an iced Americano, please.": "en/042c4bc7.mp3",
+  "Can I get it to go?": "en/d2993075.mp3",
+  "I'm on my way": "en/ce9f0a9a.mp3",
+  "Sorry I'm late": "en/7c330b50.mp3",
+  "No problem": "en/e511ebd6.mp3",
+  "What's up?": "en/8182ad07.mp3",
+  "Sounds good": "en/8ba75fef.mp3",
+  "Sorry I'm late.": "en/5c7502e2.mp3",
+  "I'll be there in five minutes.": "en/39aea4ae.mp3",
+  "That sounds good to me.": "en/a1b67034.mp3",
+  "passport": "en/c182e7d5.mp3",
+  "boarding pass": "en/535e91f8.mp3",
+  "window seat": "en/2f9de630.mp3",
+  "baggage claim": "en/f699b1ee.mp3",
+  "customs": "en/7ece1c6b.mp3",
+  "Here is my passport.": "en/f6436e50.mp3",
+  "Do I need to go through customs?": "en/fad3ea07.mp3",
+  "Where is baggage claim?": "en/dd94b54f.mp3",
+  "How much is this?": "en/275ade9e.mp3",
+  "Can I try it on?": "en/8a0d389c.mp3",
+  "Do you have a bigger size?": "en/db948308.mp3",
+  "I'll take it": "en/057c3876.mp3",
+  "receipt": "en/a72ed039.mp3",
+  "Can I try this on?": "en/bc2fe47a.mp3",
+  "I'll take it, thank you.": "en/632faa1c.mp3",
+  "a table for two": "en/7083d625.mp3",
+  "the menu": "en/919329d1.mp3",
+  "What do you recommend?": "en/d3273e47.mp3",
+  "the check": "en/bda993bc.mp3",
+  "delicious": "en/4fc6ea1b.mp3",
+  "A table for two, please.": "en/9e000d22.mp3",
+  "Could we have the check, please?": "en/46ef0ddb.mp3",
+  "meeting": "en/4e57da1d.mp3",
+  "deadline": "en/350a2bd7.mp3",
+  "follow up": "en/4e6525dd.mp3",
+  "schedule": "en/4a4f46cf.mp3",
+  "loop in": "en/fe894e10.mp3",
+  "The meeting starts at ten.": "en/c28e1175.mp3",
+  "Can we move the deadline?": "en/12eb78b2.mp3",
+  "Please loop in the design team.": "en/81305caa.mp3",
+  "attach": "en/8eeedc08.mp3",
+  "regarding": "en/81e03646.mp3",
+  "I look forward to": "en/9487535d.mp3",
+  "Best regards": "en/c1f5280c.mp3",
+  "reply": "en/d25f3916.mp3",
+  "I attach the report here.": "en/5c139f1e.mp3",
+  "This email is regarding the new project.": "en/a8a57935.mp3",
+  "I look forward to your reply.": "en/17d1e889.mp3",
+  "prompt": "en/5f792d11.mp3",
+  "summarize": "en/a8f5ca46.mp3",
+  "translate": "en/c52e8541.mp3",
+  "draft": "en/5f33c338.mp3",
+  "generate": "en/f03cccf4.mp3",
+  "Can you summarize this email?": "en/70621797.mp3",
+  "Write a short prompt for me.": "en/8e0257ea.mp3",
+  "Please translate it into Korean.": "en/44b3a965.mp3"
+ },
+ ja:{
+  "こんにちは": "ja/763ee191.mp3",
+  "おはようございます": "ja/ede672cb.mp3",
+  "はじめまして": "ja/eabf8705.mp3",
+  "よろしくお願いします": "ja/ab15c275.mp3",
+  "さようなら": "ja/21c3073d.mp3",
+  "はじめまして。よろしくお願いします。": "ja/f1074d29.mp3",
+  "おはようございます。": "ja/77c8c45e.mp3",
+  "こんにちは。お元気ですか。": "ja/10eba28a.mp3",
+  "ありがとうございます": "ja/44eeeb52.mp3",
+  "すみません": "ja/6964b25d.mp3",
+  "大丈夫です": "ja/7fae7260.mp3",
+  "失礼します": "ja/8e4983ff.mp3",
+  "お世話になっております": "ja/927d9549.mp3",
+  "手伝ってくれてありがとうございます。": "ja/851eb092.mp3",
+  "いいえ、大丈夫です。": "ja/17d51303.mp3",
+  "先に失礼します。": "ja/f7fcac19.mp3",
+  "メニューをください": "ja/ccf61147.mp3",
+  "おすすめは何ですか": "ja/a5ce82d0.mp3",
+  "お会計をお願いします": "ja/3010e1a6.mp3",
+  "おいしい": "ja/7bfc55f2.mp3",
+  "水をください": "ja/7aa62721.mp3",
+  "おすすめは何ですか。": "ja/8332d6cf.mp3",
+  "これ、おいしいですね。": "ja/cfac6322.mp3",
+  "お会計をお願いします。": "ja/f8130385.mp3",
+  "これください": "ja/4dc0987a.mp3",
+  "袋をお願いします": "ja/c110f35c.mp3",
+  "温めますか": "ja/59264801.mp3",
+  "いくらですか": "ja/f5d6149d.mp3",
+  "レジ": "ja/a90f2a36.mp3",
+  "これください。": "ja/59415021.mp3",
+  "袋はいりません。": "ja/fd6dc950.mp3",
+  "いくらですか。": "ja/07284021.mp3",
+  "試着してもいいですか": "ja/c39b0222.mp3",
+  "サイズ": "ja/ac56bf61.mp3",
+  "別の色": "ja/52bd5b9b.mp3",
+  "カードで払えますか": "ja/b49b942c.mp3",
+  "レシート": "ja/8f069867.mp3",
+  "別の色はありますか。": "ja/d53eb478.mp3",
+  "カードで払えますか。": "ja/da6ef574.mp3",
+  "これを試着してもいいですか。": "ja/d817a93c.mp3",
+  "千円": "ja/7a295923.mp3",
+  "おつり": "ja/ffcd6d1b.mp3",
+  "現金": "ja/805e3da5.mp3",
+  "クレジットカード": "ja/b8ffa7eb.mp3",
+  "領収書": "ja/8883eebc.mp3",
+  "千円でお願いします。": "ja/d045589c.mp3",
+  "おつりはいりません。": "ja/415217f7.mp3",
+  "領収書をください。": "ja/9b683781.mp3",
+  "電車": "ja/6ae23790.mp3",
+  "切符": "ja/a61bdd4c.mp3",
+  "何番線": "ja/d66eca13.mp3",
+  "乗り換え": "ja/f6090fd4.mp3",
+  "終電": "ja/f93245a3.mp3",
+  "切符はどこで買えますか。": "ja/da879e4c.mp3",
+  "この電車は何番線ですか。": "ja/15c3b98e.mp3",
+  "新宿で乗り換えてください。": "ja/a9994797.mp3",
+  "まっすぐ": "ja/5348391c.mp3",
+  "右に曲がる": "ja/a3110277.mp3",
+  "交差点": "ja/c140fc66.mp3",
+  "駅はどこですか": "ja/122463ed.mp3",
+  "近い": "ja/0d8b2d47.mp3",
+  "駅はどこですか。": "ja/713839e8.mp3",
+  "この道をまっすぐ行ってください。": "ja/c050e9e8.mp3",
+  "次の交差点を右に曲がってください。": "ja/5657c91f.mp3",
+  "チェックイン": "ja/8c641c54.mp3",
+  "予約": "ja/f079c0a9.mp3",
+  "部屋": "ja/409e22bb.mp3",
+  "Wi-Fiのパスワード": "ja/e34896bc.mp3",
+  "チェックアウト": "ja/ad3c15cb.mp3",
+  "予約しています。": "ja/231cc12c.mp3",
+  "チェックインをお願いします。": "ja/c799ca64.mp3",
+  "Wi-Fiのパスワードは何ですか。": "ja/73d326a6.mp3"
+ },
+ zh:{
+  "你好": "zh/27c171cf.mp3",
+  "谢谢": "zh/cc0a95ef.mp3",
+  "对不起": "zh/5922fb1f.mp3",
+  "再见": "zh/e6f5a1be.mp3",
+  "早上好": "zh/ef6fc633.mp3",
+  "你好，很高兴认识你。": "zh/c3ff6439.mp3",
+  "对不起，我迟到了。": "zh/ce4ced5b.mp3",
+  "明天再见！": "zh/0c8504d1.mp3",
+  "我叫": "zh/2a9ecf51.mp3",
+  "我是韩国人": "zh/b29f8430.mp3",
+  "很高兴认识你": "zh/6bc4bca8.mp3",
+  "你叫什么名字": "zh/39d54a67.mp3",
+  "这位是": "zh/4991cec3.mp3",
+  "我叫金民秀。": "zh/2a8c940d.mp3",
+  "你叫什么名字？": "zh/f79d7507.mp3",
+  "这位是我的朋友。": "zh/913168f4.mp3",
+  "一、二、三": "zh/e5e4f086.mp3",
+  "多少钱": "zh/ad73067a.mp3",
+  "一百": "zh/2b77f21b.mp3",
+  "两个": "zh/d945edbb.mp3",
+  "十点": "zh/dbebdc39.mp3",
+  "这个多少钱？": "zh/fecdc27c.mp3",
+  "我要两个。": "zh/274929a2.mp3",
+  "现在十点。": "zh/6b96def6.mp3",
+  "菜单": "zh/3d0cd3bc.mp3",
+  "我要这个": "zh/04f6d311.mp3",
+  "不要辣": "zh/de1823b8.mp3",
+  "好吃": "zh/38ec8f3d.mp3",
+  "服务员": "zh/223c9d08.mp3",
+  "服务员，菜单在哪儿？": "zh/79a51b6e.mp3",
+  "我要这个，不要辣。": "zh/9048e67e.mp3",
+  "这个很好吃！": "zh/48b94645.mp3",
+  "再来一份": "zh/71c95883.mp3",
+  "一杯咖啡": "zh/bd4ab7e7.mp3",
+  "买单": "zh/09a0d091.mp3",
+  "打包": "zh/80ef29a5.mp3",
+  "少一点": "zh/22ba6596.mp3",
+  "来一杯咖啡。": "zh/bf41dec1.mp3",
+  "再来一份。": "zh/07cc5788.mp3",
+  "请打包。": "zh/a688c733.mp3",
+  "微信支付": "zh/1993d784.mp3",
+  "支付宝": "zh/2c688bc7.mp3",
+  "现金": "zh/f452ed18.mp3",
+  "发票": "zh/40093c96.mp3",
+  "可以吗": "zh/cf509df2.mp3",
+  "微信支付可以吗？": "zh/0b4a7136.mp3",
+  "我用现金。": "zh/7fe8bb46.mp3",
+  "请给我发票。": "zh/a840f569.mp3",
+  "地铁站": "zh/5a778c24.mp3",
+  "怎么走": "zh/7c9a678e.mp3",
+  "左转": "zh/3a50f1bf.mp3",
+  "前面": "zh/5cfc9087.mp3",
+  "远不远": "zh/a169fa5a.mp3",
+  "地铁站怎么走？": "zh/d9c6c9f7.mp3",
+  "一直走，然后左转。": "zh/8c29c35a.mp3",
+  "前面就是地铁站。": "zh/08239671.mp3",
+  "太贵了": "zh/d6ce7173.mp3",
+  "便宜一点": "zh/bdc52a75.mp3",
+  "试试": "zh/aea76e59.mp3",
+  "有别的颜色吗": "zh/02c11a2f.mp3",
+  "我买了": "zh/9c63b23f.mp3",
+  "太贵了，便宜一点吧。": "zh/859c74f8.mp3",
+  "可以试试吗？": "zh/40b96bb8.mp3",
+  "有别的颜色吗？": "zh/6a4059fa.mp3",
+  "我很开心": "zh/5cdd1b8a.mp3",
+  "累了": "zh/33fe430a.mp3",
+  "没关系": "zh/007ed056.mp3",
+  "太好了": "zh/072c7734.mp3",
+  "有点贵": "zh/b14b91ef.mp3",
+  "今天我很开心。": "zh/c7cad7a0.mp3",
+  "没关系，别担心。": "zh/705b47a9.mp3",
+  "太好了！我们走吧。": "zh/61640aa9.mp3"
+ }
+};
+function audioPath(lang, text){
+  var m = VOICE[lang];
+  var id = m ? m[String(text == null ? '' : text)] : '';
+  return id ? 'audio/' + id : '';
+}
+/*__AUDIO_END__*/
 
 /* ===== 2. 공용 유틸 ===== */
 function norm(s){ return String(s == null ? '' : s).replace(/\s+/g,' ').trim().toLowerCase(); }
@@ -953,7 +1384,7 @@ function vocabIndex(lang){
   DATA[lang].units.forEach(function(u, ui){
     u.lessons.forEach(function(l, li){
       l.vocab.forEach(function(v){
-        var rec={f:v.f, r:v.r, kr:v.kr, k:v.k, lessonId:l.id, lessonTitle:l.title, unit:ui};
+        var rec={f:v.f, r:v.r, kr:v.kr, k:v.k, fr:v.fr || '', tn:v.tn || '', lessonId:l.id, lessonTitle:l.title, unit:ui};
         all.push(rec);
         byForm[norm(v.f)]=rec;
         if(!seenM[norm(v.k)]){ seenM[norm(v.k)]=1; meanings.push(v.k); }
@@ -1023,7 +1454,7 @@ function choiceEx(lang, L, v, dir, seed){
   var answer = dir==='f2k' ? v.k : v.f;
   var local = unitVocab(lang, L.id, dir==='f2k' ? 'k' : 'f');   /* 같은 유닛 단어를 우선 오답으로 */
   var pool = local.length >= 6 ? local : (dir==='f2k' ? idx.meanings : idx.forms);
-  return {type:'choice', dir:dir, f:v.f, r:v.r, kr:v.kr, k:v.k, answer:answer,
+  return {type:'choice', dir:dir, f:v.f, r:v.r, kr:v.kr, k:v.k, fr:v.fr || '', tn:v.tn || '', answer:answer,
           options:optionsFor(answer, pool, seed, 4), audio:v.f};
 }
 function localBlankPool(lang, L, answer){
@@ -1054,7 +1485,7 @@ function localBlankPool(lang, L, answer){
 function matchEx(lang, L, seed){
   var picks = L.vocab.slice(1,5);
   if(picks.length < 4) picks = L.vocab.slice(0,4);
-  var pairs = picks.map(function(v){ return {f:v.f, r:v.r, kr:v.kr, k:v.k}; });
+  var pairs = picks.map(function(v){ return {f:v.f, r:v.r, kr:v.kr, k:v.k, fr:v.fr || '', tn:v.tn || ''}; });
   return {type:'match', pairs:pairs,
           left:shuffled(pairs.map(function(p,i){ return i; }), seed),
           right:shuffled(pairs.map(function(p,i){ return i; }), (seed ^ 0x5BF03635) >>> 0)};
@@ -1079,13 +1510,15 @@ function buildEx(lang, L, s, seed){
     }
   }
   return {type:'build', tokens:shuffled(bank, seed), answer:answer,
-          ko:s.k, rd:s.rd || '', kr:s.kr || '', audio:answer.join(sepOf(lang))};
+          ko:s.k, rd:s.rd || '', kr:s.kr || '', fr:s.fr || '', tn:s.tn || '',
+          audio:answer.join(sepOf(lang))};
 }
 function blankEx(lang, L, s, seed){
   var answer = s.tokens[s.key];
   var opts = optionsFor(answer, localBlankPool(lang, L, answer), seed, 4);
   return {type:'blank', tokens:s.tokens.slice(), key:s.key, answer:answer, options:opts,
-          ko:s.k, rd:s.rd || '', kr:s.kr || '', audio:s.tokens.join(sepOf(lang))};
+          ko:s.k, rd:s.rd || '', kr:s.kr || '', fr:s.fr || '', tn:s.tn || '',
+          audio:s.tokens.join(sepOf(lang))};
 }
 function genExercises(lang, lessonId){
   var L = lessonById(lang, lessonId);
@@ -1387,7 +1820,7 @@ function toast(msg){
   toastTimer = setTimeout(function(){ t.classList.remove('on'); }, 2000);
 }
 function openSheet(html){ $('sheet').innerHTML = html; $('sheetWrap').hidden = false; }
-function closeSheet(){ $('sheetWrap').hidden = true; }
+function closeSheet(){ stopMic(); $('sheetWrap').hidden = true; }
 
 /* ===== 9. 소리 · 음성 ===== */
 var AC = null, acTried = false;
@@ -1395,11 +1828,23 @@ function audioCtx(){
   if(acTried) return AC;
   acTried = true;
   try{
-    var C = window.AudioContext || window.webkitAudioContext;
+    var C = (typeof window !== 'undefined') && (window.AudioContext || window.webkitAudioContext);
     if(!C) return null;
     AC = new C();
   }catch(e){ AC = null; }
   return AC;
+}
+/* 효과음 — 아이폰 웹뷰처럼 AudioContext가 없거나 소리가 막힌 환경에서는 조용히 넘어간다.
+   실패해도 사용자에게 오류로 보이지 않게 모든 경로를 감싼다. */
+function unlockSound(){
+  var ctx = audioCtx();
+  if(!ctx) return;
+  try{
+    if(ctx.state === 'suspended' && ctx.resume){
+      var p = ctx.resume();
+      if(p && p.then) p.then(function(){}, function(){});
+    }
+  }catch(e){}
 }
 function tone(ctx, freq, start, dur, type, vol){
   try{
@@ -1416,16 +1861,85 @@ function playTune(kind){
   var ctx = audioCtx();
   if(!ctx) return;
   try{
-    if(ctx.state === 'suspended' && ctx.resume){ try{ ctx.resume(); }catch(e){} }
+    if(ctx.state === 'suspended' && ctx.resume){
+      try{
+        var p = ctx.resume();
+        if(p && p.then) p.then(function(){}, function(){});
+      }catch(e){}
+    }
     if(kind === 'ok'){ tone(ctx, 660, 0, 0.12, 'sine', 0.06); tone(ctx, 880, 0.09, 0.15, 'sine', 0.055); }
     else if(kind === 'no'){ tone(ctx, 196, 0, 0.2, 'triangle', 0.08); tone(ctx, 147, 0.13, 0.28, 'triangle', 0.06); }
     else if(kind === 'done'){ [523,659,784,1047].forEach(function(f,i){ tone(ctx, f, i*0.1, 0.22, 'sine', 0.06); }); }
   }catch(e){}
 }
-function speak(text, lang){
-  var code = (META[lang] && META[lang].tts) || 'en-US';
+
+/* --- 기기 · 브라우저 알아보기 --- */
+function navUa(){
+  try{ return (typeof navigator !== 'undefined' && navigator.userAgent) ? String(navigator.userAgent) : ''; }
+  catch(e){ return ''; }
+}
+function isIOS(){ return /iPhone|iPad|iPod/i.test(navUa()); }
+function isAndroid(){ return /Android/i.test(navUa()); }
+/* 카카오톡·인스타그램·네이버 등 인앱 브라우저에서만 배너를 띄운다(사파리·크롬은 해당 없음). */
+function inAppBrowser(){
+  var ua = navUa();
+  if(!ua) return '';
+  if(/KAKAOTALK/i.test(ua)) return 'kakao';
+  if(/NAVER\(inapp|NaverSearch|naver\.me/i.test(ua)) return 'naver';
+  if(/Instagram/i.test(ua)) return 'instagram';
+  if(/FBAN|FBAV|FB_IAB|Messenger/i.test(ua)) return 'facebook';
+  if(/Line\//i.test(ua)) return 'line';
+  if(/DaumApps|Daum\b/i.test(ua)) return 'daum';
+  if(/Snapchat|Pinterest|TikTok|musical_ly|Twitter/i.test(ua)) return 'sns';
+  if(/everytimeApp/i.test(ua)) return 'everytime';
+  return '';
+}
+
+/* --- 음성 재생: 번들 MP3(audio/) → 브라우저 음성 합성 → 안내 --- */
+var voiceEl = null;
+function voiceAudioEl(){
+  if(voiceEl) return voiceEl;
   try{
-    if(!('speechSynthesis' in window) || !window.SpeechSynthesisUtterance){ toast('이 기기는 음성 재생을 지원하지 않아요. 발음 가이드를 봐 주세요.'); return; }
+    var el = (typeof document !== 'undefined' && document.getElementById) ? document.getElementById('voiceAudio') : null;
+    if(!el && typeof document !== 'undefined' && document.createElement && document.body){
+      el = document.createElement('audio');
+      el.id = 'voiceAudio';
+      el.setAttribute('preload', 'none');
+      document.body.appendChild(el);
+    }
+    voiceEl = el || null;
+  }catch(e){ voiceEl = null; }
+  return voiceEl;
+}
+function playFile(src, onFail){
+  var el = voiceAudioEl();
+  if(!el || typeof el.play !== 'function'){ if(onFail) onFail(); return false; }
+  var failed = false;
+  function fail(){ if(failed) return; failed = true; if(onFail) onFail(); }
+  try{
+    el.onerror = fail;
+    var cur = '';
+    try{ cur = el.getAttribute('src') || ''; }catch(e){}
+    if(cur !== src){
+      el.setAttribute('src', src);
+      if(typeof el.load === 'function') el.load();
+    }else{
+      try{ el.currentTime = 0; }catch(e){}
+    }
+    var pr = el.play();
+    if(pr && pr.then) pr.then(function(){}, fail);
+    return true;
+  }catch(e){ fail(); return false; }
+}
+function speakWeb(text, lang, fromFile){
+  var code = (META[lang] && META[lang].tts) || 'en-US';
+  var miss = fromFile ? '소리를 재생하지 못했어요. 잠시 뒤 다시 눌러 주세요.'
+                      : '이 브라우저에서는 소리를 낼 수 없어요. 발음 가이드를 봐 주세요.';
+  try{
+    if(typeof window === 'undefined' || !window.speechSynthesis || !window.SpeechSynthesisUtterance){
+      toast(miss);
+      return;
+    }
     var u = new SpeechSynthesisUtterance(String(text));
     u.lang = code; u.rate = 0.9; u.pitch = 1;
     try{
@@ -1436,13 +1950,41 @@ function speak(text, lang){
     }catch(e){}
     window.speechSynthesis.cancel();
     window.speechSynthesis.speak(u);
-  }catch(e){ toast('음성을 재생할 수 없어요. 발음 가이드를 봐 주세요.'); }
+  }catch(e){ toast(miss); }
 }
+function speak(text, lang){
+  var src = audioPath(lang, text);
+  if(src && playFile(src, function(){ speakWeb(text, lang, true); })) return;
+  speakWeb(text, lang, false);
+}
+
+/* --- 읽기 보조 --- */
 function readingOf(v){
   var parts = [];
-  if(v.r) parts.push(v.r);
+  if(v.fr) parts.push(v.fr);
+  if(v.r) parts.push(v.tn ? v.r + ' (' + v.tn + ')' : v.r);
   if(v.kr) parts.push(v.kr);
   return parts.join(' · ');
+}
+function shortReading(v){
+  return [v.fr, v.r, v.kr].filter(function(x){ return !!x; }).join(' · ');
+}
+function guideOf(ex){
+  return [ex.fr, ex.rd, ex.tn, ex.kr].filter(function(x){ return !!x; }).join(' · ');
+}
+
+/* 검색·발음 비교용 글자 풀기 — 성조 부호·장음 부호·공백·문장부호를 지운다.
+   'ni hao' · 'nǐ hǎo' · 'ni3 hao3' · '니 하오'가 모두 같은 말을 찾도록. */
+var FOLD_MAP = {
+  'ā':'a','á':'a','ǎ':'a','à':'a','ē':'e','é':'e','ě':'e','è':'e',
+  'ī':'i','í':'i','ǐ':'i','ì':'i','ō':'o','ó':'o','ǒ':'o','ò':'o',
+  'ū':'u','ú':'u','ǔ':'u','ù':'u','ǖ':'u','ǘ':'u','ǚ':'u','ǜ':'u','ü':'u',
+  'ń':'n','ň':'n','ǹ':'n','ḿ':'m'
+};
+function fold(s){
+  var t = String(s == null ? '' : s).toLowerCase(), out = '', i, c;
+  for(i=0;i<t.length;i++){ c = t.charAt(i); out += (FOLD_MAP[c] !== undefined ? FOLD_MAP[c] : c); }
+  return out.replace(/[\s\d.,!?;:，。！？；：、·'"“”‘’\-]/g, '');
 }
 
 /* ===== 10. 상단 · 언어 전환 ===== */
@@ -1588,6 +2130,17 @@ function renderBookChips(){
   }).join('');
   $('btnAll').textContent = bookAll ? '학습한 것만' : '미학습 포함';
   $('btnAll').className = 'fchip' + (bookAll ? ' on' : '');
+  var tip = $('bookTip');
+  if(tip){
+    var tlang = bookLang === 'all' ? S.lang : bookLang;
+    var t = langTip(tlang);
+    if(t){ tip.textContent = t; tip.hidden = false; } else { tip.textContent = ''; tip.hidden = true; }
+  }
+}
+function langTip(lang){
+  if(lang === 'ja') return '후리가나는 한자의 가나 읽기, 로마자는 발음이에요. 조사 は는 “와”, を는 “오”, へ는 “에”로 읽고, “-”는 장음(길게)이에요.';
+  if(lang === 'zh') return '병음 위 부호가 성조예요 — 1성 ˉ 높게 · 2성 ˊ 올라가며 · 3성 ˇ 내렸다 올라감 · 4성 ˋ 떨어지며 · 경성은 가볍게. 괄호 안 숫자는 성조 번호예요. (성조 없이 ni hao로도 검색돼요)';
+  return '';
 }
 function renderReviewCard(){
   var lang = reviewLangNow();
@@ -1626,11 +2179,12 @@ function bookRows(){
     });
   });
   if(bookQ){
-    var q = norm(bookQ);
+    var q = fold(bookQ);
     out = out.filter(function(r){
-      return norm(r.v.f).indexOf(q) >= 0 || norm(r.v.k).indexOf(q) >= 0 ||
-             norm(r.v.r).indexOf(q) >= 0 || norm(r.v.kr).indexOf(q) >= 0 ||
-             norm(r.v.lessonTitle).indexOf(q) >= 0;
+      return fold(r.v.f).indexOf(q) >= 0 || fold(r.v.k).indexOf(q) >= 0 ||
+             fold(r.v.r).indexOf(q) >= 0 || fold(r.v.kr).indexOf(q) >= 0 ||
+             fold(r.v.fr || '').indexOf(q) >= 0 || fold(r.v.tn || '').indexOf(q) >= 0 ||
+             fold(r.v.lessonTitle).indexOf(q) >= 0;
     });
   }
   return out;
@@ -1648,11 +2202,13 @@ function renderBookList(){
   }
   $('bookList').innerHTML = rows.map(function(r){
     var v = r.v;
-    var read = readingOf(v);
+    var read = [v.r ? (v.tn ? v.r + ' (' + v.tn + ')' : v.r) : '', v.kr].filter(function(x){ return !!x; }).join(' · ');
     return '<div class="vrow' + (r.learned?'':' lock') + '">'
       + '<div class="vmain">'
       + '<div class="vf">' + esc(v.f)
-      + ' <button class="spk" data-act="speak" data-text="' + esc(v.f) + '" data-lang="' + r.lang + '" aria-label="발음 듣기">🔊</button></div>'
+      + ' <button class="spk" data-act="speak" data-text="' + esc(v.f) + '" data-lang="' + r.lang + '" aria-label="발음 듣기">🔊</button>'
+      + ' <button class="spk mic" data-act="mic" data-text="' + esc(v.f) + '" data-lang="' + r.lang + '" aria-label="따라 말하기(발음 연습)">🎤</button></div>'
+      + (v.fr ? '<div class="vfr">' + esc(v.fr) + '</div>' : '')
       + (read ? '<div class="vr">' + esc(read) + '</div>' : '')
       + '<div class="vk">' + esc(v.k) + '</div></div>'
       + '<div class="vside"><span class="tag">' + META[r.lang].flag + '</span>'
@@ -1791,13 +2347,13 @@ function buildHTML(ex){
     var used = sess.placed.indexOf(i) >= 0;
     return '<button class="chip' + (used?' used':'') + '" data-act="place" data-i="' + i + '">' + esc(t) + '</button>';
   }).join('');
-  var guide = sess.lang === 'en' ? '' : [ex.rd, ex.kr].filter(function(x){ return !!x; }).join(' · ');
+  var guide = sess.lang === 'en' ? '' : guideOf(ex);
   return headHTML('문장을 완성하세요', ex)
     + '<div class="qcard"><div class="qread">' + esc(ex.ko) + '</div>'
     + (guide ? '<div class="qsub">' + esc(guide) + '</div>' : '')
     + '<button class="spk" data-act="speak" data-text="' + esc(ex.audio) + '" data-lang="' + sess.lang + '" aria-label="문장 듣기">🔊</button>'
     + '</div>'
-    + '<div class="answerline">' + line + '</div>'
+    + '<div class="answerline' + (sep === ' ' ? '' : ' tight') + '">' + line + '</div>'
     + '<div class="chips">' + bank + '</div>';
 }
 function matchHTML(ex){
@@ -1806,7 +2362,7 @@ function matchHTML(ex){
   var left = m.left.map(function(pi, pos){
     var p = ex.pairs[pi];
     var cls = 'mbtn' + (m.done[pi] ? ' done' : '') + (m.selL === pos ? ' sel' : '') + (m.flash && m.flash.l === pos ? ' no' : '');
-    var sub = p.r ? '<span class="msub">' + esc([p.r,p.kr].filter(Boolean).join(' · ')) + '</span>' : '<span class="msub">' + esc(p.kr) + '</span>';
+    var sub = '<span class="msub">' + esc(shortReading(p)) + '</span>';
     return '<button class="' + cls + '" data-act="ml" data-pos="' + pos + '">' + esc(p.f) + sub + '</button>';
   }).join('');
   var right = m.right.map(function(pi, pos){
@@ -1848,7 +2404,7 @@ function footHTML(){
   }
   if(sess.phase === 'fb-no'){
     var e2 = curEx();
-    var read = sess.lang === 'en' ? '' : [e2.rd, e2.kr].filter(function(x){ return !!x; }).join(' · ');
+    var read = sess.lang === 'en' ? '' : guideOf(e2);
     return '<div class="fb no"><div class="fbt">아쉬워요' + (sess.mode==='lesson' ? ' · ❤️ 1 감소' : '') + '</div>'
       + '<div class="fbs">정답: <span class="ans">' + esc(answerText(e2)) + '</span>'
       + (e2.ko ? '<br>' + esc(e2.ko) : '')
@@ -2122,6 +2678,223 @@ function onKeyDown(e){
   if(!t || t.id !== 'inviteCode') return;
   if(e.key === 'Enter' || e.keyCode === 13){ e.preventDefault(); submitInvite(); }
 }
+/* --- 따라 말하기(발음 연습) --- */
+var micRec = null;
+function micCtor(){
+  try{
+    if(typeof window === 'undefined') return null;
+    return window.SpeechRecognition || window.webkitSpeechRecognition || null;
+  }catch(e){ return null; }
+}
+function micNote(msg, live){
+  var el = $('micLive');
+  if(!el) return;
+  el.textContent = msg;
+  el.className = 'mic-live' + (live ? ' on' : '');
+}
+function editDistance(a, b){
+  var n = a.length, m = b.length, i, j, prev = [], cur = [];
+  if(!n) return m;
+  if(!m) return n;
+  for(j=0;j<=m;j++) prev[j] = j;
+  for(i=1;i<=n;i++){
+    cur = [i];
+    for(j=1;j<=m;j++){
+      cur[j] = Math.min(prev[j] + 1, cur[j-1] + 1,
+                        prev[j-1] + (a.charAt(i-1) === b.charAt(j-1) ? 0 : 1));
+    }
+    prev = cur;
+  }
+  return prev[m];
+}
+function micScore(target, heard){
+  var a = fold(target), b = fold(heard);
+  if(!b) return 0;
+  var d = editDistance(a, b), max = Math.max(a.length, b.length, 1);
+  return Math.max(0, Math.round((1 - d / max) * 100));
+}
+function micResult(target, heard, lang){
+  var box = $('micOut');
+  var score = micScore(target, heard);
+  var msg;
+  if(!heard) msg = '잘 못 들었어요. 한 번 더 말해 보세요.';
+  else if(score >= 85) msg = '훌륭해요! 발음이 아주 비슷해요 🎉';
+  else if(score >= 60) msg = '좋아요! 조금만 더 또박또박 말해 보세요.';
+  else msg = '다시 한 번 천천히 말해 보세요.';
+  if(box){
+    box.innerHTML = '<div class="mic-score">' + (heard ? score + '점' : '—') + '</div>'
+      + '<div class="mic-heard">들은 말: ' + esc(heard || '(없음)') + '</div>'
+      + '<div class="mic-msg">' + esc(msg) + '</div>';
+  }
+  micNote(msg);
+}
+function stopMic(){
+  if(!micRec) return;
+  try{ if(micRec.abort) micRec.abort(); else micRec.stop(); }catch(e){}
+  micRec = null;
+}
+function startMic(target, lang){
+  var SR = micCtor();
+  if(!SR){ micNote('마이크를 쓸 수 없는 환경이에요.'); return; }
+  stopMic();
+  try{
+    var rec = new SR();
+    rec.lang = (META[lang] && META[lang].tts) || 'en-US';
+    rec.interimResults = false;
+    rec.maxAlternatives = 3;
+    rec.continuous = false;
+    micRec = rec;
+    micNote('듣고 있어요… 또박또박 말해 보세요.', true);
+    rec.onresult = function(ev){
+      var heard = '';
+      try{
+        var res = ev && ev.results && ev.results[0];
+        if(res){
+          var best = null;
+          for(var i=0;i<res.length;i++){ if(!best || (res[i].confidence || 0) > (best.confidence || 0)) best = res[i]; }
+          heard = String((best && best.transcript) || res[0].transcript || '');
+        }
+      }catch(e){}
+      micResult(target, heard, lang);
+    };
+    rec.onerror = function(ev){
+      var code = String((ev && ev.error) || '');
+      if(code === 'not-allowed' || code === 'service-not-allowed'){
+        micNote('마이크 사용을 허용해 주셔야 해요. 브라우저의 마이크 설정을 켜 주세요.');
+      } else if(code === 'no-speech'){
+        micNote('소리가 들리지 않았어요. 조금 크게 다시 말해 보세요.');
+      } else if(code === 'network'){
+        micNote('음성 인식 서버에 연결하지 못했어요. 잠시 뒤 다시 해 보세요.');
+      } else if(code === 'aborted'){
+        micNote('듣기를 멈췄어요. 다시 눌러 보세요.');
+      } else {
+        micNote('지금은 음성 인식을 쓸 수 없어요. 잠시 뒤 다시 해 보세요.');
+      }
+    };
+    rec.onend = function(){ micRec = null; };
+    rec.start();
+  }catch(e){
+    micRec = null;
+    micNote('마이크를 시작하지 못했어요. 잠시 뒤 다시 해 보세요.');
+  }
+}
+function appName(kind){
+  return kind === 'kakao' ? '카카오톡' : kind === 'naver' ? '네이버 앱' : kind === 'instagram' ? '인스타그램'
+    : kind === 'facebook' ? '페이스북' : kind === 'line' ? '라인' : kind === 'daum' ? '다음 앱'
+    : kind === 'sns' ? 'SNS 앱' : '인앱 브라우저';
+}
+function openMicSheet(text, lang){
+  stopMic();
+  var t = String(text == null ? '' : text);
+  var v = null;
+  try{ v = vocabIndex(lang).byForm[norm(t)]; }catch(e){}
+  var read = v ? shortReading(v) : '';
+  var head = '<h3>🎤 따라 말하기</h3>'
+    + '<p>' + esc(META[lang] ? META[lang].name : '') + ' 발음을 연습해요. 아래 표현을 또박또박 말해 보세요. 마이크는 이 기기에서만 쓰고 녹음은 저장하지 않아요.</p>'
+    + '<div class="mic-word">' + esc(t) + '</div>'
+    + (read ? '<div class="mic-read">' + esc(read) + '</div>' : '')
+    + '<button class="spk big" data-act="speak" data-text="' + esc(t) + '" data-lang="' + lang + '">🔊 먼저 들어 보기</button>';
+  if(!micCtor()){
+    var kind = inAppBrowser();
+    var why = kind
+      ? '지금은 ' + appName(kind) + ' 안에서 열려 있어요. 인앱 브라우저는 마이크를 막아 두었어요.'
+      : '이 브라우저는 음성 인식을 지원하지 않아요.';
+    openSheet(head
+      + '<p class="mic-no">🎙️ 마이크가 지원되지 않는 환경이에요 (크롬/사파리로 열면 사용 가능)<br><span class="dim">' + esc(why) + '</span></p>'
+      + '<button class="btn" data-act="closeSheet">알겠어요</button>'
+      + '<button class="btn ghost" data-act="speak" data-text="' + esc(t) + '" data-lang="' + lang + '">🔊 듣기로 연습할게요</button>');
+    return;
+  }
+  openSheet(head
+    + '<div class="mic-live" id="micLive">버튼을 누르고 표현을 말해 보세요.</div>'
+    + '<button class="btn red" data-act="micGo" data-text="' + esc(t) + '" data-lang="' + lang + '">🎤 말하기 시작</button>'
+    + '<div class="mic-out" id="micOut"></div>'
+    + '<button class="btn ghost" data-act="closeSheet">닫기</button>');
+}
+
+/* --- 인앱 브라우저 안내 배너 (카카오톡·인스타그램·네이버 앱 등에서만) --- */
+var tipClosed = false;
+function appUrl(){
+  try{ return (typeof window !== 'undefined' && window.location) ? String(window.location.href) : ''; }
+  catch(e){ return ''; }
+}
+function showInAppTip(){
+  var kind = inAppBrowser();
+  if(!kind || tipClosed) return;
+  var host = $('inappTip'), txt = $('inappTipTxt'), btns = $('inappTipBtns');
+  if(!host || !txt || !btns) return;
+  if(isAndroid()){
+    txt.innerHTML = '🎙️ <b>' + esc(appName(kind)) + '</b> 안에서는 소리·마이크가 막혀요. Chrome으로 열면 마이크까지 쓸 수 있어요.';
+    btns.innerHTML = '<button class="tip-btn" data-act="openExternal">Chrome으로 바로 열기 (마이크 지원)</button>'
+      + '<button class="tip-btn" data-act="copyAddr">주소 복사</button>'
+      + '<button class="tip-x" data-act="tipClose" aria-label="안내 닫기">✕</button>';
+  }else{
+    txt.innerHTML = '🎙️ 마이크 기능까지 쓰려면 우측 하단 ⋯ → <b>Safari로 열기</b>';
+    btns.innerHTML = '<button class="tip-btn" data-act="openExternal">Safari로 열기</button>'
+      + '<button class="tip-btn" data-act="copyAddr">주소 복사</button>'
+      + '<button class="tip-x" data-act="tipClose" aria-label="안내 닫기">✕</button>';
+  }
+  host.hidden = false;
+}
+function copyTextFallback(text){
+  try{
+    if(!text || typeof document === 'undefined' || !document.createElement || !document.body) return false;
+    var ta = document.createElement('textarea');
+    ta.value = text;
+    ta.setAttribute('readonly', '');
+    ta.style.position = 'fixed'; ta.style.top = '-1000px';
+    document.body.appendChild(ta);
+    if(ta.select) ta.select();
+    var ok = false;
+    try{ ok = !!(document.execCommand && document.execCommand('copy')); }catch(e){}
+    if(ta.parentNode) ta.parentNode.removeChild(ta);
+    return ok;
+  }catch(e){ return false; }
+}
+function copyText(text){
+  var done = false;
+  try{
+    if(text && typeof navigator !== 'undefined' && navigator.clipboard && navigator.clipboard.writeText){
+      var p = navigator.clipboard.writeText(text);
+      if(p && p.then) p.then(function(){}, function(){ copyTextFallback(text); });
+      else copyTextFallback(text);
+      done = true;
+    }
+  }catch(e){ done = false; }
+  if(!done) copyTextFallback(text);
+  return done;
+}
+function copyAddr(){
+  var url = appUrl();
+  if(!url){ toast('주소를 복사하지 못했어요. 주소창을 길게 눌러 복사해 주세요.'); return; }
+  copyText(url);
+  toast('주소를 복사했어요 — ⋯ → Safari로 열기에서 붙여넣으세요.');
+}
+function intentToChrome(url){
+  var rest = String(url || '').replace(/^https?:\/\//, '');
+  if(!rest) return '';
+  return 'intent://' + rest + '#Intent;scheme=https;package=com.android.chrome;end';
+}
+function openExternal(){
+  var url = appUrl();
+  if(!url) return;
+  var kind = inAppBrowser();
+  var tried = false;
+  if(kind === 'kakao'){
+    try{ window.location.href = 'kakaotalk://web/openExternal?url=' + encodeURIComponent(url); tried = true; }
+    catch(e){ tried = false; }
+  }
+  setTimeout(function(){
+    if(isAndroid()){
+      try{ window.location.href = intentToChrome(url); }catch(e){}
+      setTimeout(function(){ copyText(url); }, 1200);
+      return;
+    }
+    copyText(url);
+    toast('주소를 복사했어요 — 우측 하단 ⋯ → Safari로 열기에서 붙여넣으세요.');
+  }, tried ? 800 : 60);
+}
+
 function openHeartsSheet(){
   openSheet('<h3>❤️ 하트 ' + S.hearts + ' / ' + MAX_HEARTS + '</h3>'
     + '<p>새 레슨에서 오답이 나오면 하트가 1개 줄어요. 0개가 되면 새 레슨을 시작할 수 없지만, 복습 레슨이나 연습 레슨을 완료하면 하트가 1개씩 회복됩니다.</p>'
@@ -2200,6 +2973,7 @@ function actPractice(id){ closeSheet(); startLesson(id, 'practice'); }
 function onClick(e){
   var t = e.target;
   var btn = t && t.closest ? t.closest('[data-act]') : null;
+  unlockSound();
   if(!btn) return;
   var act = btn.getAttribute('data-act');
   var d = btn.dataset || {};
@@ -2244,6 +3018,13 @@ function onClick(e){
   else if(act === 'resetDo') resetAll();
   else if(act === 'inviteAsk') openInviteSheet(null);
   else if(act === 'inviteGo') submitInvite();
+  else if(act === 'mic'){ e.preventDefault(); openMicSheet(btn.getAttribute('data-text'), d.lang); }
+  else if(act === 'micGo'){ startMic(btn.getAttribute('data-text'), d.lang); }
+  else if(act === 'tipClose'){
+    tipClosed = true; var tip = $('inappTip'); if(tip) tip.hidden = true;
+  }
+  else if(act === 'openExternal'){ openExternal(); }
+  else if(act === 'copyAddr'){ copyAddr(); }
 }
 function onInput(e){
   if(e.target && e.target.id === 'q'){ bookQ = e.target.value || ''; renderBookList(); }
@@ -2267,6 +3048,7 @@ function init(){
   if(q) q.value = '';
   renderAll();
   actTab('map');
+  showInAppTip();
   applyUrlInvite();
 }
 if(document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init, false);
